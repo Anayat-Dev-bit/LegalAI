@@ -27,13 +27,14 @@ export default function Page() {
         email,
         password,
       });
-
-      if (response.status === 200) {
+console.log(response,"login")
+      if (response.data.status === 200) {
         toast.success("Login successful!");
         // router.refresh();
         router.push("/"); 
-      } else {
-        toast.error("Something went wrong. Please try again.");
+      } 
+      else  {
+        toast.error(response.data.message);
       }
     } catch (error: any) {
       if (error.response?.status === 401) {
