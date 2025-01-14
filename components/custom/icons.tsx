@@ -514,6 +514,28 @@ export const InfoIcon = ({ size = 16 }: { size?: number }) => {
     </svg>
   );
 };
+export const RobotIcon = ({ size = 16 }: { size?: number }) => {
+  return (
+    <svg
+      height={size}
+      viewBox="0 0 48 48"
+      width={size}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <g>
+        <rect x="10" y="8" width="28" height="32" rx="6" ry="6" stroke="#000" strokeWidth="2" fill="none" />
+        <circle cx="16" cy="18" r="4" stroke="#000" strokeWidth="2" fill="none" />
+        <circle cx="32" cy="18" r="4" stroke="#000" strokeWidth="2" fill="none" />
+        <rect x="14" y="26" width="20" height="6" stroke="#000" strokeWidth="2" fill="none" />
+        <rect x="20" y="34" width="8" height="2" stroke="#000" strokeWidth="2" fill="none" />
+        <line x1="14" y1="18" x2="14" y2="34" stroke="#000" strokeWidth="2" />
+        <line x1="34" y1="18" x2="34" y2="34" stroke="#000" strokeWidth="2" />
+      </g>
+    </svg>
+  );
+};
+
+
 
 export const ArrowUpIcon = ({ size = 16 }: { size?: number }) => {
   return (

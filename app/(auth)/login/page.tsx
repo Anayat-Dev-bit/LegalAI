@@ -29,6 +29,8 @@ export default function Page() {
       });
 console.log(response,"login")
       if (response.data.status === 200) {
+        const accessToken = response.data.result.token.access;
+        localStorage.setItem("token", accessToken);
         toast.success("Login successful!");
         // router.refresh();
         router.push("/"); 
