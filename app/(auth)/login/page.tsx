@@ -23,7 +23,7 @@ export default function Page() {
     setLoading(true);
 
     try {
-      const response = await axios.post("http://192.168.100.12:8000/auth/api/login", {
+      const response = await axios.post("http://192.168.100.12:8001/auth/api/login", {
         email,
         password,
       });

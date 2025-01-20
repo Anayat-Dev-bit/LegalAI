@@ -24,10 +24,10 @@ export const Navbar = async () => {
           <History user={session?.user} />
           <div className="flex flex-row gap-2 items-center">
             <Image
-              src="/images/gemini-logo.png"
+              src="/images/legal-icon.png"
               height={20}
               width={20}
-              alt="gemini logo"
+              alt="legal logo"
             />
             <div className="text-zinc-500">
               <SlashIcon size={16} />
