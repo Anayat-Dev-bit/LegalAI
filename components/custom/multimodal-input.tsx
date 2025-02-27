@@ -87,7 +87,7 @@ export function MultimodalInput({
       const getSuggestedActions = async () => {
   try {
     const response = await axios.get(
-      "http://192.168.18.14:8002/legal/get_contract_templates",
+      "http://192.168.18.42:8000/legal/get_contract_templates",
       {
         headers: {
           "Content-Type": "application/json",
