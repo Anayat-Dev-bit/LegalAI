@@ -19,12 +19,10 @@ export const Overview = () => {
           <span>+</span>
           <MessageIcon />
         </p>
-        <p>
-          {/* This is an open source Chatbot template powered by the Google Gemini
-          model built with Next.js and the AI SDK by Vercel. It uses the{" "} */}
-          LegalAI simplifies legal document creation with intelligent, real-time assistance. Chat seamlessly draft professional documents in minutes!
-        
-        </p>
+        <p className="text-xl md:text-lg ">
+  Draft legal documents effortlessly in no time!
+</p>
+
        
       </div>
     </motion.div>

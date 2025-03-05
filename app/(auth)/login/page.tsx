@@ -21,9 +21,11 @@ export default function Page() {
 
     setEmail(email);
     setLoading(true);
-
+ 
     try {
-      const response = await axios.post("http://192.168.18.42:8000/auth/api/login", {
+      const url = `${process.env.REACT_APP_API_URL}/auth/api/login`;
+      console.log("Login API URL:", url);
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/api/login`, {
         email,
         password,
       });
