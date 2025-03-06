@@ -66,11 +66,9 @@ export function FollowUpQuestion({  inputQuery }: FollowUpQuestionProps) {
 
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
-      // toast.error("WebSocket connection failed!");
     };
 
     ws.onclose = () => {
-      // console.log("WebSocket disconnected!");
       setLoading(false);
     };
 
@@ -137,15 +135,7 @@ export function FollowUpQuestion({  inputQuery }: FollowUpQuestionProps) {
           console.error("PDF file is missing in response!");
         }
   
-        // if (docx_file) {
-        //   const link = document.createElement("a");
-        //   link.href = docx_file;
-        //   link.download = docx_file.split("/").pop()!;
-        //   link.click();
-        // } 
-        // else {
-        //   console.error("DOCX file is missing in response!");
-        // }
+ 
   
         toast.success("Contract downloaded successfully!");
         setShowConfirmationModal(true);
@@ -178,8 +168,9 @@ export function FollowUpQuestion({  inputQuery }: FollowUpQuestionProps) {
           <Loader size="large" />
         </div>
       )}
+<div className="p-14 md:p-0 lg:p-0 xl:p-0 xxl:p-0 flex flex-col gap-2 h-[calc(100vh-120px)] md:h-[600px] lg:h-[600px] xxl:h-[600px] xl:h-[600px] overflow-y-auto pb-[80px] pb-[120px] md:pb-0 lg:pb-0 xl:pb-0 xxl:pb-0">
 
-      <div className="p-12 md:p-0 lg:p-0 xl:p-0 xxl:p-0 flex flex-col gap-2 h-[600px] overflow-y-auto">
+      {/* <div className="p-14 md:p-0 lg:p-0 xl:p-0 xxl:p-0 flex flex-col gap-2 h-[600px] overflow-y-auto "> */}
         {messages.map((msg, index) => (
           <div key={index} className={`mb-2 flex ${msg.type === "question" ? "items-start" : "items-end"}`}>
             {msg.type === "question" && (
@@ -201,10 +192,10 @@ export function FollowUpQuestion({  inputQuery }: FollowUpQuestionProps) {
       </div>
       {/* Download Contract Button */}
 {isContractReady && (
-  <div className="fixed bottom-14 left-0 w-full bg-white p-2 flex justify-center md:relative md:mt-4">
-    <Button
-      className="text-white p-2 rounded-lg bg-blue-500 hover:bg-blue-600"
-      onClick={(e) => {
+  <div className="p-14 md:p-0 lg:p-0 xl:p-0 xxl:p-0 flex flex-col gap-2 h-[200px] overflow-y-auto pb-24">
+  <Button
+            className=" text-white p-2 rounded-lg"
+            onClick={(e) => {
         console.log("Download button clicked.");
         e.preventDefault();
         setShowModal(true);
@@ -259,30 +250,7 @@ export function FollowUpQuestion({  inputQuery }: FollowUpQuestionProps) {
   </div>
 </div>
 
-{/* <div>
-      <Textarea
-        placeholder="Send a follow-up question..."
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        className="min-h-[24px] overflow-hidden resize-none rounded-lg text-base bg-muted border-none"
-        rows={3}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            submitFollowUp();
-          }
-        }}
-      />
 
-      <Button
-        className="rounded-full p-1.5 h-fit absolute bottom-2 right-2 m-0.5 text-white"
-        onClick={submitFollowUp}
-        disabled={!input.trim()}
-      >
-        <ArrowUpIcon size={14} />
-      </Button>
-      </div> */}
-     
       {showModal && (
         <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
         <div className="p-4">
