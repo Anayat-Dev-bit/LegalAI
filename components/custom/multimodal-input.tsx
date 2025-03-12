@@ -8,14 +8,37 @@ import { Textarea } from "../ui/textarea";
 import { motion } from "framer-motion";
 import { ArrowUpIcon, PaperclipIcon, StopIcon } from "./icons";
 import { Button } from "../ui/button";
+import { useSearchParams, usePathname, useRouter } from "next/navigation";
+
+import { Suspense } from "react";
+
 
 export function MultimodalInput() {
   const [apiId, setApiId] = useState<string | null>(null);
+
   const [inputQuery, setInputQuery] = useState<string>("");
   const [suggestedActions, setSuggestedActions] = useState<
     { id: string; title: string; label: string; action: string }[]
   >([]);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+    const [isDraftEnabled, setIsDraftEnabled] = useState(true);
 
+  useEffect(() => {
+    const draftParam = searchParams.get("draft");
+    setIsDraftEnabled(draftParam !== "disable"); // Default to enabled if not set
+  }, [searchParams]);
+
+  // Toggle function to update state and URL parameter
+  const handleToggleDraft = () => {
+    const newState = isDraftEnabled ? "disable" : "enable";
+    setIsDraftEnabled(!isDraftEnabled);
+
+    // Update the URL search params without reloading the page
+    const newUrl = `${pathname}?draft=${newState}`;
+    router.push(newUrl, { scroll: false });
+  };
   // Fetch suggested actions from the backend
   useEffect(() => {
     const fetchSuggestedActions = async () => {
@@ -61,37 +84,15 @@ export function MultimodalInput() {
   };
 
   return (
+        <Suspense fallback={<div>Loading...</div>}>
+    
     <div>
       {apiId ? (
         <FollowUpQuestion  inputQuery={inputQuery} />
       ) : (
         <div >
           
-          {/* Render suggested actions */}
-                {/* <div className="grid sm:grid-cols-2 gap-4 w-full md:px-0 mx-auto md:max-w-[500px] mt-10"style={{overflowY:"auto"}}>
-
-          {suggestedActions.map((action, index) => (
-             <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                           animate={{ opacity: 1, y: 0 }}
-                           exit={{ opacity: 0, y: 20 }}
-                            transition={{ delay: 0.05 * index }}
-                          key={index}
-                        className={index > 1 ? "hidden sm:block" : "block"}
-                           >
-            <button
-              key={index}
-              onClick={() => handleSuggestedActionClick(action.title)}
-              className="border-none bg-muted/50 w-full text-left border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-300 rounded-lg p-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex flex-col"
-            >
-              <span className="font-medium">{action.title}</span>
-              <span className="text-zinc-500 dark:text-zinc-400">
-                {action.label}
-              </span>
-            </button>
-            </motion.div>
-          ))}
-</div> */}
+         
 <div className="grid grid-cols-1 p-4 md:p-0 lg:pd-0 xl:p-0 xxl:p-0 sm:grid-cols-2 gap-4 w-full md:px-0 mx-auto md:max-w-[500px] mt-4 " style={{height:"600px",overflowY:"auto"}}>
   {suggestedActions.map((action, index) => (
     <motion.div
@@ -112,27 +113,22 @@ export function MultimodalInput() {
   ))}
 </div>
 
-            {/* <div className="mt-0 md:mt-2 lg:mt-2 xl:mt-2 xxl:mt-2">
-                       <Textarea
-            placeholder="Type your query..."
-            onChange={(e) => setInputQuery(e.target.value)}
-            className="min-h-[24px] overflow-hidden resize-none rounded-lg text-base bg-muted border-none"
-            />
-        <Button
-            onClick={() => handleTextAreaSubmit(inputQuery)}
-          className="rounded-full p-1.5 h-fit absolute bottom-2 right-2 m-0.5 text-white"style={{backgroundColor:"#00a689"}}
-          >
-            <ArrowUpIcon size={14} />
-          </Button>
-        
-          </div> */}
-        
 <div className="mt-0 md:mt-2 lg:mt-2 xl:mt-2 xxl:mt-2 relative">
   <Textarea
     placeholder="Type your query..."
-    onChange={(e) => setInputQuery(e.target.value)}
-    className="min-h-[24px] overflow-hidden resize-none rounded-lg text-base bg-muted border-none"
-    />
+    value={inputQuery}
+    onChange={(e) => {
+      setInputQuery(e.target.value);
+      e.target.style.height = "auto"; 
+      e.target.style.height = `${Math.min(e.target.scrollHeight, 200)}px`; // Expand but limit to 200px
+    }}
+    className="overflow-y-auto resize-none rounded-lg text-base bg-muted border-none"
+    style={{
+      minHeight: "24px",
+      maxHeight: "200px", // Maximum height before scrollbar appears
+      width: "100%",
+    }}
+  />
   <Button
     onClick={() => handleTextAreaSubmit(inputQuery)}
     className="absolute bottom-1 sm:bottom-2 right-2 rounded-full p-1.5 h-fit text-white"
@@ -140,9 +136,33 @@ export function MultimodalInput() {
   >
     <ArrowUpIcon size={14} />
   </Button>
+ 
 </div>
+<div>
+ {/* Draft Legal Document Button */}
+ <button
+  type="button" // Prevents page reload
+  onClick={handleToggleDraft}
+  className={`mt-2 py-2 px-4 rounded-md text-white  transition-all ${
+    isDraftEnabled
+      ? "bg-[#00a689] hover:bg-[#008f76] cursor-pointer"
+      : "bg-gray-400 cursor-pointer opacity-70"
+  }`}
+>
+  {isDraftEnabled ? "Draft Legal Document" : "Enable Draft"}
+</button>
 
-{/* Ensure it's fixed on small screens when the keyboard is open */}
+{/* <Button
+    onClick={() => setIsDraftEnabled(!isDraftEnabled)}
+    className={`mt-2 py-2 px-4 rounded-md text-white  ${
+      isDraftEnabled ? "bg-[#00a689] hover:bg-[#008f76] " : "bg-gray-400 cursor-not-allowed"
+    }`}
+    disabled={!isDraftEnabled}
+  >
+    Draft Legal Document
+  </Button> */}
+  </div>   
+
 <style jsx>{`
   @media (max-width: 640px) {
     div {
@@ -161,5 +181,6 @@ export function MultimodalInput() {
           </div>
       )}
     </div>
+    </Suspense>
   );
 }

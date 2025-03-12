@@ -17,15 +17,16 @@ export const BotIcon = () => {
   );
 };
 
-export const UserIcon = () => {
+export const UserIcon = ({ width = 24, height = 24, className = "" }) => {
   return (
     <svg
       data-testid="geist-icon"
-      height="16"
+      width={width}
+      height={height}
       strokeLinejoin="round"
       viewBox="0 0 16 16"
-      width="16"
-      style={{ color: "currentcolor" }}
+      className={className} // Allow external Tailwind classes
+      style={{ color: "currentColor" }}
     >
       <path
         fillRule="evenodd"
@@ -36,6 +37,7 @@ export const UserIcon = () => {
     </svg>
   );
 };
+
 
 export const AttachmentIcon = () => {
   return (

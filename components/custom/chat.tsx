@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Message as PreviewMessage } from "@/components/custom/message";
 import { useScrollToBottom } from "@/components/custom/use-scroll-to-bottom";
+import { Suspense } from "react";
 
 import { MultimodalInput } from "./multimodal-input";
 import { Overview } from "./overview";
@@ -34,6 +35,8 @@ export function Chat({
   const [attachments, setAttachments] = useState<Array<Attachment>>([]);
 
   return (
+    <Suspense fallback={<div>Loading...</div>}>
+
     <div className="flex flex-row justify-center pb-4 md:pb-8 h-dvh bg-background">
       <div className="flex flex-col justify-between items-center gap-4">
         <div
@@ -61,18 +64,19 @@ export function Chat({
 
         <form className="flex flex-row gap-2 relative items-end w-full md:max-w-[500px] max-w-[calc(100dvw-32px) px-4 md:px-0">
           <MultimodalInput
-            input={input}
-            setInput={setInput}
-            handleSubmit={handleSubmit}
-            isLoading={isLoading}
-            stop={stop}
-            attachments={attachments}
-            setAttachments={setAttachments}
-            messages={messages}
-            append={append}
+            // input={input}
+            // setInput={setInput}
+            // handleSubmit={handleSubmit}
+            // isLoading={isLoading}
+            // stop={stop}
+            // attachments={attachments}
+            // setAttachments={setAttachments}
+            // messages={messages}
+            // append={append}
           />
         </form>
       </div>
     </div>
+    </Suspense>
   );
 }
