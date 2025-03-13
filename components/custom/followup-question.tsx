@@ -386,6 +386,8 @@ import { ArrowUpIcon, RobotIcon, UserIcon } from "./icons";
 import Loader from "../ui/loader";
 import axios from "axios";
 import { Modal } from "../ui/modal";
+import { useSearchParams, usePathname, useRouter } from "next/navigation";
+
 interface FollowUpQuestionProps {
   inputQuery: string;
 }
@@ -406,49 +408,69 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   const [userEmail, setUserEmail] = useState<string>("");
   const [contractToSend, setContractToSend] = useState(false);
   const [input, setInput] = useState<string>("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+ 
   const [contractId, setContractId] = useState<number | null>(null);
   const [isFirstResult, setIsFirstResult] = useState(true);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null); 
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+    const [isDraftEnabled, setIsDraftEnabled] = useState(true);
+    useEffect(() => {
+      console.log("Loading state changed:", loading);
+    }, [loading]);
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const draft = urlParams.get("draft");
-
+    const draftParam = searchParams.get("draft");
+    setIsDraftEnabled(draftParam !== "disable"); // Default to enabled if not set
+  }, [searchParams]);
+  const handleDraft = () => {
+    const newState = isDraftEnabled ? "disable" : "enable";
+    setIsDraftEnabled(!isDraftEnabled);
+  
+    // Update the URL without causing a navigation event
+    const newUrl = `${pathname}?draft=${newState}`;
+    window.history.pushState({}, "", newUrl);
+  };
+  // Toggle function to update state and URL parameter
+  // const handleDraft = () => {
+  //   const newState = isDraftEnabled ? "disable" : "enable";
+  //   setIsDraftEnabled(!isDraftEnabled);
+  
+  //   // Update the URL without causing a navigation event
+  //   const newUrl = `${pathname}?draft=${newState}`;
+  //   window.history.pushState({}, "", newUrl);
+  // };
+  useEffect(() => {
     const token = localStorage.getItem("token");
-    // const wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
     let wsUrl = "";
-    if (draft === "disable") {
+  
+    if (!isDraftEnabled) {
       wsUrl = `ws://192.168.18.42:8002/ws/search_engine_with_agent/${token}`;
-    } else if (draft === "enable") {
-      wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
     } else {
       wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
     }
+  
     const ws = new WebSocket(wsUrl);
-
+  
     ws.onopen = () => {
       setLoading(true);
       const messageToSend = JSON.stringify({ input_query: inputQuery });
-      console.log("Message sent to WebSocket:", messageToSend);
+      ws.send(messageToSend);
       console.log("WebSocket connected!");
-      ws.send(JSON.stringify({ input_query: inputQuery }));
     };
+  
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       console.log("Message from server:", data);
-      console.log(data.result, "data");
+  
       if (data.question_id && data.question) {
-        // Handle case where question_id and question are present
         setLoading(false);
         setMessages((prev) => [
           ...prev,
           { id: data.question_id, type: "question", text: data.question },
         ]);
-      } else if (
-        data.result &&
-        data.result === "All questions answered." &&
-        data.contract_id
-      ) {
+      } else if (data.result && data.result === "All questions answered." && data.contract_id) {
         setContractId(data.contract_id);
         setMessages((prev) => [
           ...prev,
@@ -460,7 +482,9 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         ]);
         setIsContractReady(true);
       } else if (data.result) {
-        setLoading(false);
+        if (!["Authenticated", "All questions saved."].includes(data.result)) {
+          setLoading(false);
+        }
         if (isFirstResult) {
           setIsFirstResult(false);
           setMessages((prev) => [
@@ -475,20 +499,103 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         }
       }
     };
+  
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
     };
-
+  
     ws.onclose = () => {
-      setLoading(false);
+      console.log("WebSocket closed");
     };
-
+  
     setWebSocket(ws);
-
+  
     return () => {
       ws.close();
     };
-  }, [inputQuery]);
+  }, [inputQuery, isDraftEnabled]); // Add isDraftEnabled as a dependency
+  // useEffect(() => {
+  //   const urlParams = new URLSearchParams(window.location.search);
+  //   const draft = urlParams.get("draft");
+
+  //   const token = localStorage.getItem("token");
+  //   // const wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
+  //   let wsUrl = "";
+  //   if (draft === "disable") {
+  //     wsUrl = `ws://192.168.18.42:8002/ws/search_engine_with_agent/${token}`;
+  //   } else if (draft === "enable") {
+  //     wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
+  //   } else {
+  //     wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
+  //   }
+  //   console.log(wsUrl,"wsurl")
+  //   const ws = new WebSocket(wsUrl);
+
+  //   ws.onopen = () => {
+  //     setLoading(true);
+  //     console.log(loading,"loader")
+  //     const messageToSend = JSON.stringify({ input_query: inputQuery });
+  //     console.log("Message sent to WebSocket:", messageToSend);
+  //     console.log("WebSocket connected!");
+  //     ws.send(JSON.stringify({ input_query: inputQuery }));
+  //   };
+  //   ws.onmessage = (event) => {
+  //     const data = JSON.parse(event.data);
+  //     console.log("Message from server:", data);
+  //     console.log(data.result, "data");
+  //     if (data.question_id && data.question) {
+        
+  //       setLoading(false);
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         { id: data.question_id, type: "question", text: data.question },
+  //       ]);
+  //     } else if (
+  //       data.result &&
+  //       data.result === "All questions answered." &&
+  //       data.contract_id
+  //     ) {
+  //       setContractId(data.contract_id);
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         {
+  //           id: Date.now(),
+  //           type: "answer",
+  //           text: "Your questions are answered. Download the contract below.",
+  //         },
+  //       ]);
+  //       setIsContractReady(true);
+  //     } else if (data.result) {
+  //       if (!["Authenticated", "All questions saved."].includes(data.result)) {
+  //         setLoading(false);
+  //       }        if (isFirstResult) {
+  //         setIsFirstResult(false);
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), type: "question", text: data.result },
+  //         ]);
+  //       } else {
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), type: "question", text: data.result },
+  //         ]);
+  //       }
+  //     }
+  //   };
+  //   ws.onerror = (error) => {
+  //     console.error("WebSocket error:", error);
+  //   };
+
+  //   ws.onclose = () => {
+  //     // setLoading(false);
+  //   };
+
+  //   setWebSocket(ws);
+
+  //   return () => {
+  //     ws.close();
+  //   };
+  // }, [inputQuery]);
   const submitFollowUp = () => {
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
       toast.error("WebSocket is not connected!");
@@ -518,26 +625,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
       setInput("");
     }
   };
-  // const submitFollowUp = () => {
-
-  //   if (!websocket || websocket.readyState !== WebSocket.OPEN) {
-  //     toast.error("WebSocket is not connected!");
-  //     return;
-  //   }
-
-  //   const lastQuestion = messages[messages.length - 1];
-  //   if (lastQuestion && lastQuestion.type === "question") {
-  //     const payload = { question_id: lastQuestion.id, answer: input.trim() };
-  //     websocket.send(JSON.stringify(payload));
-
-  //     setMessages((prev) => [
-  //       ...prev,
-  //       { id: Date.now(), type: "answer", text: input.trim(), user: true },
-  //     ]);
-
-  //     setInput("");
-  //   }
-  // };
+  
   const handleDownloadContract = async (e: React.MouseEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -605,7 +693,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
       style={{ width: "500px" }}
     >
       {loading && (
-        <div className="absolute inset-0 flex justify-center items-center z-[9999]">
+        <div className="absolute inset-0 flex justify-center items-center z-[9999]" >
           <Loader size="large" />
         </div>
       )}
@@ -694,7 +782,25 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           </Button>
         </div>
       </div>
+      <div>
+ {/* Draft Legal Document Button */}
+ <button
+  type="button" // Prevents form submission
+  onClick={(e) => {
+    e.preventDefault(); // Prevents default behavior (page reload)
+    handleDraft(); // Call your custom function
+  }}
+  className={`mt-2 py-2 px-4 rounded-md text-white transition-all ${
+    isDraftEnabled
+      ? "bg-[#00a689] hover:bg-[#008f76] cursor-pointer"
+      : "bg-gray-400 cursor-pointer opacity-70"
+  }`}
+>
+  {isDraftEnabled ? "Draft Legal Document" : "Enable Draft"}
+</button>
 
+
+  </div>  
       {showModal && (
         <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
           <div className="p-4">
