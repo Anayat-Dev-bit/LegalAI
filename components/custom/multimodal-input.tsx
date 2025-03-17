@@ -120,12 +120,17 @@ export function MultimodalInput() {
     onChange={(e) => {
       setInputQuery(e.target.value);
       e.target.style.height = "auto"; 
-      e.target.style.height = `${Math.min(e.target.scrollHeight, 200)}px`; // Expand but limit to 200px
+      e.target.style.height = `${Math.min(e.target.scrollHeight, 200)}px`; 
+    }} onKeyDown={(e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault(); // Prevents new line
+        handleTextAreaSubmit(inputQuery);
+      }
     }}
     className="overflow-y-auto resize-none rounded-lg text-base bg-muted border-none"
     style={{
       minHeight: "24px",
-      maxHeight: "200px", // Maximum height before scrollbar appears
+      maxHeight: "200px", 
       width: "100%",
     }}
   />
