@@ -410,7 +410,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   const [contractToSend, setContractToSend] = useState(false);
   const [input, setInput] = useState<string>("");
   const [loading, setLoading] = useState(true);
-  const [isloading, setisLoading] = useState(true);
+  const [isloading, setisLoading] = useState(false);
 
   const [contractId, setContractId] = useState<number | null>(null);
   const [isFirstResult, setIsFirstResult] = useState(true);
@@ -437,13 +437,13 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   
   useEffect(() => {
     const token = localStorage.getItem("token");
-    let wsUrl = "";
+    let wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
   
-    if (!isDraftEnabled) {
-      wsUrl = `ws://192.168.18.42:8002/ws/search_engine_with_agent/${token}`;
-    } else {
-      wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
-    }
+    // if (!isDraftEnabled) {
+    //   wsUrl = `ws://192.168.18.42:8002/ws/search_engine_with_agent/${token}`;
+    // } else {
+    //   wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
+    // }
   
     const ws = new WebSocket(wsUrl);
   
@@ -464,7 +464,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           ...prev,
           { id: data.question_id, type: "question", text: data.question },
         ]);
-      } else if (data.result && data.result === "All questions answered." && data.contract_id) {
+      } else if ( data.result === "All questions answered." && data.contract_id) {
         setContractId(data.contract_id);
         setMessages((prev) => [
           ...prev,
@@ -586,7 +586,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
       toast.error("An error occurred while downloading the contract.");
     } finally {
       setShowModal(false);
-      setLoading(false);
+      setisLoading(false);
     }
   };
 
@@ -602,8 +602,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
 
   return (
     <div
-      className="x relative w-full flex flex-col gap-4"
-      style={{ width: "500px" }}
+      className="x relative w-full max-w-[800px] mx-auto flex flex-col gap-4"
     >
       {loading && (
         <div className="absolute inset-0 flex justify-center items-center z-[9999]" >
@@ -648,22 +647,22 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
               >
                 {msg.text}
               </div>
-              {msg.text.includes("Download the contract below") && isContractReady && (
+              {/* {msg.text.includes("Download the contract below") && isContractReady && (
             <Button
-              className="mt-2 "
-              onClick={(e) => {
+            className="mt-2 block" 
+            onClick={(e) => {
                 e.preventDefault();
                 setShowModal(true);
               }}
             >
               Download Contract
             </Button>
-          )}
+          )} */}
             </div>
           ))}
 
         <div ref={messagesEndRef}></div>
-        {/* <div>   {isContractReady && (
+        <div>   {isContractReady && (
         <div 
         className="mt-2 text-blue-600 hover:underline" 
         >
@@ -680,18 +679,25 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
             Download Contract
           </Button>
         </div>
-      )}</div>  */}
+      )}</div> 
       
       </div>
    
 
-      <div className="fixed bottom-0 left-0 w-full bg-white p-2 border-t border-gray-300 md:relative md:border-none">
+      <div className="fixed bottom-0 left-0 w-full  p-2 border-t border-gray-300 md:relative md:border-none">
         <div className="relative flex items-end w-full">
           <Textarea
             placeholder="Send a follow-up question..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            className="w-full min-h-[24px] max-h-[50vh] overflow-auto resize-none rounded-lg text-base bg-muted border-none p-2 focus:outline-none"
+            className="overflow-y-auto resize-none min-h-[24px] max-h-[50vh]  rounded-lg text-base bg-muted "
+            disabled={isContractReady}
+            style={{
+              // minHeight: "24px",
+              // maxHeight: "200px",
+           borderColor:"#00a689"
+            }}
+            // className="w-full min-h-[24px] max-h-[50vh] overflow-auto resize-none rounded-lg text-base bg-muted border-none p-2 focus:outline-none"
             rows={3}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
@@ -699,6 +705,10 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                 submitFollowUp();
               }
             }}
+          //   style={{
+             
+          //  borderColor:"#00a689"
+          //   }}
           />
 
           <Button
@@ -711,44 +721,33 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         </div>
       </div>
       <div>
- {/* Draft Legal Document Button */}
- <button
-  type="button" // Prevents form submission
-  onClick={(e) => {
-    e.preventDefault(); // Prevents default behavior (page reload)
-    handleDraft(); // Call your custom function
-  }}
-  className={`mt-2 py-2 px-4 rounded-md text-white transition-all ${
-    isDraftEnabled
-      ? "bg-[#00a689] hover:bg-[#008f76] cursor-pointer"
-      : "bg-gray-400 cursor-pointer opacity-70"
-  }`}
->
-  {isDraftEnabled ? "Draft Legal Document" : "Enable Draft"}
-</button>
+ 
 
 
   </div>  
+     
       {showModal && (
-        <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
-          <div className="p-4">
-            <h2 className="text-xl font-bold mb-4">Download Contract</h2>
-            <Button
-              onClick={(e) => handleDownloadContract(e)}
-              className=" text-white rounded-lg"
-            >
-              {isloading ?  <Loader size="small"className="text-white fill-white "  /> : "Confirm Download"}
-              </Button>
+  <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
+    <div className="p-6 w-[300px] md:w-[400px] lg:w-[400px] ">
+      <h2 className="text-2xl font-bold mb-6 text-center">Download Contract</h2>
+      <div className="flex justify-center space-x-4">
+        <Button
+          onClick={(e) => handleDownloadContract(e)}
+          className=" text-white px-6 py-3 text-lg font-semibold rounded-lg transition"
+        >
+          {isloading ?  <Loader size="small"className="text-white fill-white "  /> : "Confirm Download"}
+        </Button>
+        <Button
+          onClick={() => setShowModal(false)}
+          className="bg-gray-300 text-black px-6 py-3 text-lg font-semibold rounded-lg hover:bg-gray-400 transition"
+        >
+          Cancel
+        </Button>
+      </div>
+    </div>
+  </Modal>
+)}
 
-            <Button
-              onClick={() => setShowModal(false)}
-              className="bg-gray-300 text-black p-2 rounded-lg ml-2"
-            >
-              Cancel
-            </Button>
-          </div>
-        </Modal>
-      )}
       {showConfirmationModal && (
         <Modal
           isOpen={showConfirmationModal}
@@ -795,21 +794,21 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
               <Button
                 onClick={async (e) => {
                   e.preventDefault(); // Prevent page reload
-                  setLoading(true);
+                  setisLoading(true);
                   if (!userEmail) {
                     toast.error("Please enter an email address.");
-                    setLoading(false); // Ensure loading is stopped if validation fails
+                    setisLoading(false); // Ensure loading is stopped if validation fails
                     return;
                   }
                   // Email validation regex
                   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                   if (!emailRegex.test(userEmail)) {
                     toast.error("Please enter a valid email address.");
-                    setLoading(false); // Stop loading if validation fails
+                    setisLoading(false); // Stop loading if validation fails
                     return;
                   }
                   const token = localStorage.getItem("token");
-
+console.log(userEmail)
                   try {
                     const response = await axios.post(
                       "http://192.168.18.42:8000/legal/create_contract",
@@ -833,18 +832,20 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                     console.error("Error sending contract:", error);
                     toast.error("Failed to send the contract.");
                   } finally {
-                    setLoading(false);
+                    setisLoading(false);
                   }
                 }}
                 className=" text-white px-6 py-3 text-lg rounded-lg"
                 style={{ backgroundColor: "#00a689" }}
               >
-                Submit
+                          {isloading ?  <Loader size="small"className="text-white fill-white "  /> : " Submit"}
+
+               
               </Button>
               <Button
                 onClick={() => setContractToSend(false)}
-                className="bg-gray-300 text-black px-6 py-3 text-lg rounded-lg"
-              >
+                className="bg-gray-300 text-black px-6 py-3 text-lg font-semibold rounded-lg hover:bg-gray-400 transition"
+                >
                 Cancel
               </Button>
             </div>
