@@ -437,13 +437,9 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   
   useEffect(() => {
     const token = localStorage.getItem("token");
-    let wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
+    let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
   
-    // if (!isDraftEnabled) {
-    //   wsUrl = `ws://192.168.18.42:8002/ws/search_engine_with_agent/${token}`;
-    // } else {
-    //   wsUrl = `ws://192.168.18.42:8002/ws/legal_contract_chat/${token}`;
-    // }
+   
   
     const ws = new WebSocket(wsUrl);
   
@@ -549,7 +545,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
 
     try {
       const response = await axios.post(
-        "http://192.168.18.42:8000/legal/create_contract",
+        "http://192.168.18.43:8000/legal/create_contract",
         { contract_id: contractId },
         {
           headers: {
@@ -811,7 +807,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
 console.log(userEmail)
                   try {
                     const response = await axios.post(
-                      "http://192.168.18.42:8000/legal/create_contract",
+                      "http://192.168.18.43:8000/legal/create_contract",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {

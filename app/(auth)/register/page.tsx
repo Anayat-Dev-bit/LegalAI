@@ -25,46 +25,7 @@ export default function Page() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // const handleSubmit = async (event: React.FormEvent) => {
-  //   event.preventDefault();
-  //   console.log("Submit function triggered"); 
-  //   const { username, email, password, confirmPassword } = formData;
-  
-  //   if (password !== confirmPassword) {
-  //     toast.error("Password and Confirm Password must match!");
-  //     return;
-  //   }
-  
-  //   setLoading(true);
-  
-  //   try {
-  //     const response = await axios.post("http://192.168.100.42:8000/auth/api/signup", {
-  //       username,
-  //       email,
-  //       password,
-  //     });
-  //     console.log(username , email ,password ,"credentials")
 
-  // console.log(response,"signup")
-  //     if (response.data.status === 200 && response.data?.message === "User Created Successfully.") {
-  //       toast.success("Account created successfully!");
-  //       router.push("/login");
-  //       console.log(response,"signup")
-
-  //     } else {
-  //       toast.error("Failed to create an account. Please try again.");
-  //     }
-  //   } catch (error: any) {
-  //     if (error.response?.status === 400) {
-  //       toast.error("Account already exists or invalid data provided.");
-  //     } else {
-  //       toast.error("Failed to sign up. Please check your connection.");
-  //     }
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-  
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     console.log("Submit function triggered"); 
