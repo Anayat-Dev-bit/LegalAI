@@ -149,13 +149,13 @@ export default function Page() {
             style={{
               minHeight: "24px",
               maxHeight: "200px",
-           borderColor:"#00a689"
+           borderColor:"#6f00ff"
             }}
           />
           <Button
             onClick={() => handleTextAreaSubmit(inputQuery)}
             className="absolute top-1/2 right-3 transform -translate-y-1/2 rounded-full p-2 h-fit text-white"
-            style={{ backgroundColor: "#00a689" }}
+            style={{ backgroundColor: "#6f00ff" }}
           >
             <ArrowUpIcon size={16} />
           </Button>

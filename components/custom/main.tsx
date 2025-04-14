@@ -1,55 +1,4 @@
 
-
-// "use client";
-
-// import { Sidebar } from "./sidebar";
-// import { useState } from "react";
-// import { Button } from "../ui/button";
-// import Image from "next/image";
-
-// export function Main() {
-//   const [activeTab, setActiveTab] = useState("general");
-
-//   return (
-//     <div className="flex min-h-screen bg-gray-100 flex-col">
-//       <div className="flex flex-1">
-//         <Sidebar />
-//         <div className="flex-1 flex flex-col justify-center items-center p-8 ml-0 md:ml-64">
-//           <Image
-//             src="/images/legal-icon.png"
-//             height={60}
-//             width={60}
-//             alt="legal logo"
-//             className="mb-6"
-//           />
-//           <div className="text-center">
-//             <h1 className="text-4xl font-bold mb-8">Welcome to Legal AI</h1>
-//             <div className="flex justify-center space-x-4 mb-8">
-//               <Button onClick={() => setActiveTab("general")}>
-//               Legal AI chat
-//               </Button>
-//               <Button onClick={() => setActiveTab("legal")}>
-//               Generate Legal Documents
-//               </Button>
-//             </div>
-//             <div className="bg-white p-6 rounded-lg shadow-md w-96">
-//               {activeTab === "general" ? (
-//                 <p>General Chat Content</p>
-//               ) : (
-//                 <p>Legal Chat Content</p>
-//               )}
-//             </div>
-//           </div>
-//         </div>
-//       </div>
-//       <footer className="p-4 text-right text-gray-600 text-sm md:ml-64">
-//         © 2025 Datalytics AI. All rights reserved.
-//       </footer>
-//     </div>
-//   );
-// }
-
-
 "use client";
 
 import { Sidebar } from "./sidebar";
@@ -57,6 +6,7 @@ import Link from "next/link";
 import { Button } from "../ui/button";
 import Image from "next/image";
 import { FaFileContract, FaLightbulb, FaBalanceScale } from "react-icons/fa"; // Import icons from react-icons
+import imageUrl from "../../public/images/legal-icon .png"
 
 export function Main() {
   return (
@@ -65,7 +15,7 @@ export function Main() {
         <Sidebar />
         <div className="flex-1 flex flex-col justify-center items-center p-8 ml-0 md:ml-64">
           <Image
-            src="/images/legal-icon.png"
+          src={imageUrl}
             height={60}
             width={60}
             alt="legal logo"

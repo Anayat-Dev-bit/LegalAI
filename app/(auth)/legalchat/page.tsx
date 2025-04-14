@@ -258,7 +258,7 @@ return (
           style={{
             // minHeight: "24px",
             // maxHeight: "200px",
-         borderColor:"#00a689"
+         borderColor:"#6f00ff"
           }}          rows={3}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {

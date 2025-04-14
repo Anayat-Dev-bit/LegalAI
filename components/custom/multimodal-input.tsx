@@ -137,7 +137,7 @@ export function MultimodalInput() {
   <Button
     onClick={() => handleTextAreaSubmit(inputQuery)}
     className="absolute bottom-1 sm:bottom-2 right-2 rounded-full p-1.5 h-fit text-white"
-    style={{ backgroundColor: "#00a689" }}
+    style={{ backgroundColor: "#6f00ff" }}
   >
     <ArrowUpIcon size={14} />
   </Button>
@@ -150,7 +150,7 @@ export function MultimodalInput() {
   onClick={handleToggleDraft}
   className={`mt-2 py-2 px-4 rounded-md text-white  transition-all ${
     isDraftEnabled
-      ? "bg-[#00a689] hover:bg-[#008f76] cursor-pointer"
+      ? "bg-[#6f00ff] hover:bg-[#008f76] cursor-pointer"
       : "bg-gray-400 cursor-pointer opacity-70"
   }`}
 >

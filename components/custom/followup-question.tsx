@@ -691,7 +691,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
             style={{
               // minHeight: "24px",
               // maxHeight: "200px",
-           borderColor:"#00a689"
+           borderColor:"#6f00ff"
             }}
             // className="w-full min-h-[24px] max-h-[50vh] overflow-auto resize-none rounded-lg text-base bg-muted border-none p-2 focus:outline-none"
             rows={3}
@@ -832,7 +832,7 @@ console.log(userEmail)
                   }
                 }}
                 className=" text-white px-6 py-3 text-lg rounded-lg"
-                style={{ backgroundColor: "#00a689" }}
+                style={{ backgroundColor: "#6f00ff" }}
               >
                           {isloading ?  <Loader size="small"className="text-white fill-white "  /> : " Submit"}
 
