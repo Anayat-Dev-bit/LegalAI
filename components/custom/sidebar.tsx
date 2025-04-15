@@ -11,9 +11,31 @@ import { X, Home, DollarSign, LogOut, Clock, Menu, Sparkles } from "lucide-react
 import axios from "axios";
 
 export function Sidebar() {
-  const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(true);
   const [chats, setChats] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // Function to check screen size and close sidebar if needed
+    const checkScreenSize = () => {
+      if (window.innerWidth <= 768) { // 768px is typically the breakpoint for medium devices
+        setIsOpen(false);
+      } else {
+        setIsOpen(true);
+      }
+    };
+
+    // Run once on mount
+    checkScreenSize();
+
+    // Add event listener for window resize
+    window.addEventListener('resize', checkScreenSize);
+
+    // Clean up event listener
+    return () => {
+      window.removeEventListener('resize', checkScreenSize);
+    };
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -72,40 +94,7 @@ export function Sidebar() {
       setLoading(false);
     }
   };
-//   const fetchChats = async () => {
-//     try {
-//       setLoading(true);
-//       const token = localStorage.getItem("token");
 
-//       if (!token) {
-//         toast.error("Authentication token not found. Please log in.");
-//         window.location.href = "/";
-//         setLoading(false);
-//         return;
-//       }
-
-//       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`, {
-//         method: "GET",
-//         headers: {
-//           "Content-Type": "application/json",
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-// console.log(res)
-//       const data = await res.json();
-//       if (res.ok && data.result) {
-//         setChats(data.result);
-//         console.log(data.result)
-
-//       } else {
-//         toast.error(data.message || "Failed to load chat history.");
-//       }
-//     } catch (error) {
-//       toast.error("Failed to load chat history. Check your connection.");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
 
   useEffect(() => {
     fetchChats();
@@ -170,58 +159,79 @@ export function Sidebar() {
           </button>
         </nav>
 
-        {/* Recent Chats Section */}
-        <div className="mt-6 px-4 flex-1 overflow-hidden flex flex-col">
-          <div className="flex items-center text-gray-400 mb-3">
-            <Clock className="w-5 h-5 mr-2" />
-            <h3 className="font-medium text-sm uppercase tracking-wider">Chat History</h3>
-          </div>
-          
-          {loading ? (
-            <div className="flex flex-col items-center justify-center flex-1">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#6f00ff] mb-2"></div>
-              <span className="text-sm text-gray-400">Loading chats...</span>
-            </div>
-          ) : chats.length > 0 ? (
-            <div className="space-y-2 flex-1 overflow-y-auto pr-1">
-              {chats
-                .slice()
-                .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-                .map((chat) => (
-                  <Link href={`/history/${chat.chat_id}`} passHref
-
-                    key={chat.chat_id}
-                    className="block p-3 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors group border border-gray-800 hover:border-gray-700"
-                  >
-                    <div className="flex items-start">
-                      <div className="bg-[#6f00ff]/20 p-1.5 rounded-lg mr-3 group-hover:bg-[#6f00ff]/30 transition-colors">
-                        <Sparkles className="w-4 h-4 text-[#6f00ff]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate">
-                          {chat.title || "New Chat"}
-                        </p>
-                        <div className="flex justify-between items-center mt-1">
-                          <span className="text-xs text-gray-400">
-                            {formatTimeAgo(chat.created_at)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center flex-1 text-center">
-              <div className="bg-gray-800 p-4 rounded-full mb-3">
-                <Clock className="w-6 h-6 text-gray-600" />
+      
+{/* Recent Chats Section */}
+<div className="mt-6 px-4 flex-1 overflow-hidden flex flex-col">
+  <div className="flex items-center text-gray-400 mb-3">
+    <Clock className="w-5 h-5 mr-2" />
+    <h3 className="font-medium text-sm uppercase tracking-wider">Chat History</h3>
+  </div>
+  
+  {loading ? (
+    <div className="flex flex-col items-center justify-center flex-1">
+      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#6f00ff] mb-2"></div>
+      <span className="text-sm text-gray-400">Loading chats...</span>
+    </div>
+  ) : chats.length > 0 ? (
+    <div className="space-y-2 flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent hover:scrollbar-thumb-gray-500">
+      {chats
+        .slice()
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .map((chat) => (
+          <Link 
+            href={`/history/${chat.chat_id}`} 
+            passHref
+            key={chat.chat_id}
+            className="block p-3 bg-gray-800/80 rounded-lg hover:bg-gray-700/80 transition-colors group border border-gray-700 hover:border-gray-600"
+          >
+            <div className="flex items-start">
+              <div className="bg-[#6f00ff]/20 p-1.5 rounded-lg mr-3 group-hover:bg-[#6f00ff]/30 transition-colors">
+                <Sparkles className="w-4 h-4 text-[#6f00ff]" />
               </div>
-              <p className="text-sm text-gray-400">No chat history yet</p>
-              <p className="text-xs text-gray-500 mt-1">Your conversations will appear here</p>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-100 truncate">
+                  {chat.title || "New Chat"}
+                </p>
+                <div className="flex justify-between items-center mt-1">
+                  <span className="text-xs text-gray-400">
+                    {formatTimeAgo(chat.created_at)}
+                  </span>
+                </div>
+              </div>
             </div>
-          )}
-        </div>
+          </Link>
+        ))}
+    </div>
+  ) : (
+    <div className="flex flex-col items-center justify-center flex-1 text-center">
+      <div className="bg-gray-800/50 p-4 rounded-full mb-3">
+        <Clock className="w-6 h-6 text-gray-500" />
+      </div>
+      <p className="text-sm text-gray-300">No chat history yet</p>
+      <p className="text-xs text-gray-500 mt-1">Your conversations will appear here</p>
+    </div>
+  )}
+</div>
 
+<style jsx global>{`
+  /* For Webkit browsers (Chrome, Safari) */
+  ::-webkit-scrollbar {
+    width: 6px;
+    background-color: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: #4b5563; /* gray-600 */
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #6b7280; /* gray-500 */
+  }
+  /* For Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #4b5563 transparent; /* thumb and track */
+  }
+`}</style>
         {/* Footer */}
         <div className="p-4 border-t border-gray-800 text-xs text-gray-500">
           <p>LegalAI © {new Date().getFullYear()}</p>
