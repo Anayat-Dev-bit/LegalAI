@@ -56,10 +56,9 @@ export default function Page() {
       ws.onopen = () => {
         ws.send(JSON.stringify({ input_query: input.trim() }));
       };
-
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
-        if (data.chat_id) setChatId(data.chat_id);
+        if (data.id) setChatId(data.id);
         if (data.result === "Authenticated") {
           return;
         }
@@ -71,6 +70,7 @@ export default function Page() {
         }
         setIsLoading(false);
       };
+console.log()
 
       ws.onerror = (error) => {
         console.error("WebSocket error:", error);
@@ -85,7 +85,7 @@ export default function Page() {
     } else {
       const payload = {
         input_query: input.trim(),
-        ...(chatId && { chat_id: chatId }),
+        ...(chatId && { id: chatId }),
       };
       websocket.send(JSON.stringify(payload));
     }

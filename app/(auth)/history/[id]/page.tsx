@@ -65,45 +65,117 @@ export default function ChatPage() {
       try {
         const token = localStorage.getItem("token");
         if (!token) {
+          console.log("[Auth] No token found, redirecting to login");
           toast.error("Please log in to view this chat");
           router.push("/");
           return;
         }
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chat_by_id/${params.id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
+  
+        const url = `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chat_by_id/${params.id}`;
+        console.log("[API] Fetching chat details from:", url);
+  
+        const response = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        
+        console.log("[API] Response status:", response.status);
         const data = await response.json();
+        console.log("[API] Response data:", data);
+  
         if (response.ok && data.result) {
+          console.log("[API] Chat data loaded successfully:", data.result);
           setChatData(data.result);
+          // No longer need to store message IDs
+          console.log("[API] Chat ID:", data.result.id);
         } else {
+          console.error("[API] Error loading chat:", data.message);
           toast.error(data.message || "Failed to load chat");
         }
       } catch (error) {
+        console.error("[API] Exception while fetching chat:", error);
         toast.error("Failed to load chat details");
       } finally {
         setLoadingChat(false);
       }
     };
-
+  
     if (params.id) {
+      console.log("[Page] Loading chat with ID:", params.id);
       fetchChatDetails();
     }
   }, [params.id, router]);
 
   // WebSocket functions
+  // const submitFollowUp = () => {
+  //   if (!input.trim()) {
+  //     toast.error("Message cannot be empty");
+  //     return;
+  //   }
+
+  //   // Add user message immediately
+  //   const userMessage = {
+  //     id: Date.now(),
+  //     text: input,
+  //     user: true,
+  //   };
+  //   setMessages((prev) => [...prev, userMessage]);
+  //   setInput("");
+  //   setIsLoading(true);
+
+  //   if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+  //     const token = localStorage.getItem("token");
+  //     const wsUrl = `ws://192.168.18.43:8002/ws/search_engine_with_agent_v1/${token}`;
+
+  //     const ws = new WebSocket(wsUrl);
+
+  //     ws.onopen = () => {
+  //       ws.send(JSON.stringify({ input_query: input.trim() }));
+  //     };
+
+  //     ws.onmessage = (event) => {
+  //       const data = JSON.parse(event.data);
+  //       if (data.chat_id) setChatId(data.chat_id);
+  //       if (data.result === "Authenticated") {
+  //         return;
+  //       }
+  //       if (data.result) {
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), text: data.result, user: false },
+  //         ]);
+  //       }
+  //       setIsLoading(false);
+  //     };
+
+  //     ws.onerror = (error) => {
+  //       console.error("WebSocket error:", error);
+  //       setIsLoading(false);
+  //     };
+
+  //     ws.onclose = () => {
+  //       console.log("WebSocket closed");
+  //     };
+
+  //     setWebSocket(ws);
+  //   } else {
+  //     const payload = {
+  //       input_query: input.trim(),
+  //       ...(chatId && { id: chatId }),
+  //     };
+  //     websocket.send(JSON.stringify(payload));
+  //   }
+  // };
   const submitFollowUp = () => {
     if (!input.trim()) {
       toast.error("Message cannot be empty");
       return;
     }
-
+  
+    console.log("[User Input]", input.trim());
+    console.log("[Chat ID]", chatData?.id); // Log the chat ID
+  
     // Add user message immediately
     const userMessage = {
       id: Date.now(),
@@ -113,24 +185,35 @@ export default function ChatPage() {
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
-
+  
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
       const token = localStorage.getItem("token");
       const wsUrl = `ws://192.168.18.43:8002/ws/search_engine_with_agent_v1/${token}`;
-
+      console.log("[WebSocket] Creating new connection to:", wsUrl);
+  
       const ws = new WebSocket(wsUrl);
-
+  
       ws.onopen = () => {
-        ws.send(JSON.stringify({ input_query: input.trim() }));
+        const payload = {
+          input_query: input.trim(),
+          ...(chatData?.id && { id: chatData.id }), // Use chat ID instead of message ID
+        };
+        
+        console.log("[WebSocket] Connection opened. Sending payload:", payload);
+        ws.send(JSON.stringify(payload));
       };
-
+  
       ws.onmessage = (event) => {
+        console.log("[WebSocket] Received message:", event.data);
         const data = JSON.parse(event.data);
-        if (data.chat_id) setChatId(data.chat_id);
+        
         if (data.result === "Authenticated") {
+          console.log("[WebSocket] Authentication successful");
           return;
         }
+        
         if (data.result) {
+          console.log("[WebSocket] Received response:", data.result);
           setMessages((prev) => [
             ...prev,
             { id: Date.now(), text: data.result, user: false },
@@ -138,27 +221,28 @@ export default function ChatPage() {
         }
         setIsLoading(false);
       };
-
+  
       ws.onerror = (error) => {
-        console.error("WebSocket error:", error);
+        console.error("[WebSocket] Error:", error);
         setIsLoading(false);
       };
-
+  
       ws.onclose = () => {
-        console.log("WebSocket closed");
+        console.log("[WebSocket] Connection closed");
       };
-
+  
       setWebSocket(ws);
     } else {
+      console.log("[WebSocket] Using existing connection");
       const payload = {
         input_query: input.trim(),
-        ...(chatId && { chat_id: chatId }),
+        ...(chatData?.id && { id: chatData.id }), // Use chat ID instead of message ID
       };
+      
+      console.log("[WebSocket] Sending payload via existing connection:", payload);
       websocket.send(JSON.stringify(payload));
     }
-  };
-
-  // Auto-scroll to bottom
+  }; // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, chatData]);

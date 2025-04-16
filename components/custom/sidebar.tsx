@@ -179,9 +179,9 @@ export function Sidebar() {
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         .map((chat) => (
           <Link 
-            href={`/history/${chat.chat_id}`} 
+            href={`/history/${chat.id}`} 
             passHref
-            key={chat.chat_id}
+            key={chat.id}
             className="block p-3 bg-gray-800/80 rounded-lg hover:bg-gray-700/80 transition-colors group border border-gray-700 hover:border-gray-600"
           >
             <div className="flex items-start">
