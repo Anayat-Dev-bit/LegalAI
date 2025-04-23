@@ -40,7 +40,8 @@ export default function Page() {
   
     try {
       console.log("Sending API request...");
-      const response = await axios.post(      `${process.env.NEXT_PUBLIC_API_URL}/auth/api/signup`
+      const response = await axios.post(     
+         `${process.env.NEXT_PUBLIC_API_URL}/auth/api/signup`
         , {
         username,
         email,
