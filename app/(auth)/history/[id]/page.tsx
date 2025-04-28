@@ -11,6 +11,9 @@ import { ChevronLeft, ArrowUp as ArrowUpIcon } from "lucide-react";
 import Image from "next/image";
 import { Sidebar } from "@/components/custom/sidebar";
 import imageUrl from "../../../../public/images/legal-icon .png";
+import DOMPurify from 'dompurify';
+import { Fragment } from 'react';
+
 interface Message {
   id: number;
   question: string;
@@ -246,7 +249,20 @@ export default function ChatPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, chatData]);
-
+  const renderHTML = (htmlString: string) => {
+    const lines = htmlString.split('\n');
+    
+    return (
+      <div>
+        {lines.map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 && <br />}
+            <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(line) }} />
+          </Fragment>
+        ))}
+      </div>
+    );
+  };
   if (!chatData) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
@@ -317,9 +333,8 @@ export default function ChatPage() {
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
             <div className="prose prose-p:my-3 prose-p:last:my-0 max-w-none text-gray-800 dark:text-gray-200">
-              {message.answer.split("\n").map((para, idx) => (
-                <p key={idx}>{para || <br />}</p>
-              ))}
+            {renderHTML(message.answer)}
+
             </div>
             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
               {formatDateTime(message.created_at)}

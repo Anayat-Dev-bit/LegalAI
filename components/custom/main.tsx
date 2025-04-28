@@ -38,27 +38,27 @@ export function Main() {
       description: "Understand your legal rights and obligations",
       example: "What are my rights as a tenant?"
     },
-    {
-      id: 4,
-      icon: <FiZap className="text-green-500 text-2xl" />,
-      title: "Quick Analysis",
-      description: "Review documents with AI-powered insights",
-      example: "Analyze this employment contract"
-    },
-    {
-      id: 5,
-      icon: <FiShield className="text-red-500 text-2xl" />,
-      title: "Compliance Check",
-      description: "Ensure your documents meet legal standards",
-      example: "Check this NDA for compliance"
-    },
-    {
-      id: 6,
-      icon: <FiClock className="text-indigo-500 text-2xl" />,
-      title: "24/7 Availability",
-      description: "Get legal help anytime, anywhere",
-      example: "Need urgent contract review at midnight?"
-    }
+    // {
+    //   id: 4,
+    //   icon: <FiZap className="text-green-500 text-2xl" />,
+    //   title: "Quick Analysis",
+    //   description: "Review documents with AI-powered insights",
+    //   example: "Analyze this employment contract"
+    // },
+    // {
+    //   id: 5,
+    //   icon: <FiShield className="text-red-500 text-2xl" />,
+    //   title: "Compliance Check",
+    //   description: "Ensure your documents meet legal standards",
+    //   example: "Check this NDA for compliance"
+    // },
+    // {
+    //   id: 6,
+    //   icon: <FiClock className="text-indigo-500 text-2xl" />,
+    //   title: "24/7 Availability",
+    //   description: "Get legal help anytime, anywhere",
+    //   example: "Need urgent contract review at midnight?"
+    // }
   ];
 
   return (

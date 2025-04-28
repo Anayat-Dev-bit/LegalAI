@@ -13,6 +13,8 @@ import { Sidebar } from "@/components/custom/sidebar";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import imageUrl from "../../../public/images/legal-icon .png";
+import DOMPurify from 'dompurify';
+import { Fragment } from 'react';
 
 export default function Page() {
   const [messages, setMessages] = useState<
@@ -95,7 +97,20 @@ console.log()
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
+  const renderHTML = (htmlString: string) => {
+    const lines = htmlString.split('\n');
+    
+    return (
+      <div>
+        {lines.map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 && <br />}
+            <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(line) }} />
+          </Fragment>
+        ))}
+      </div>
+    );
+  };
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden">
       <Sidebar />
@@ -141,9 +156,11 @@ console.log()
                     </div>
                     <div className="bg-white dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
                       <div className="prose prose-p:my-3 prose-p:last:my-0 max-w-none text-gray-800 dark:text-gray-200">
-                        {message.text.split("\n").map((para, idx) => (
+                        {/* {message.text.split("\n").map((para, idx) => (
                           <p key={idx}>{para || <br />}</p>
-                        ))}
+                        ))} */}
+                                    {renderHTML(message.text)}
+
                       </div>
                     </div>
                   </>

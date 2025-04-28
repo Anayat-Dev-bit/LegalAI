@@ -339,7 +339,7 @@ export function Sidebar() {
       if (res.status === 200 && data.result) {
         setChats(data.result);
       } else {
-        toast.error(data.message || "Failed to load chat history.");
+        // toast.error(data.message || "Failed to load chat history.");
       }
     } catch (error) {
       toast.error("Failed to load chat history. Check your connection.");

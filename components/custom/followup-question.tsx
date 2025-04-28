@@ -781,7 +781,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                   submitFollowUp();
                 }
               }}
-              placeholder="Ask any legal questions..."
+              placeholder="Answer Follow-up Questions..."
               className="w-full p-4 pr-12 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 resize-none"
               rows={1}
               style={{
