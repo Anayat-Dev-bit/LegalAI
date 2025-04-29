@@ -94,7 +94,7 @@ export default function ChatPage() {
           console.log("[API] Chat ID:", data.result.id);
         } else {
           console.error("[API] Error loading chat:", data.message);
-          toast.error(data.message || "Failed to load chat");
+          // toast.error(data.message || "Failed to load chat");
         }
       } catch (error) {
         console.error("[API] Exception while fetching chat:", error);

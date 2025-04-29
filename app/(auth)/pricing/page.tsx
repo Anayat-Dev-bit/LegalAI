@@ -41,7 +41,7 @@ export default function PricingPage() {
           setPlans(res.data.result);
           console.log(res.data)
         } else {
-          toast.error("Failed to load pricing plans");
+          // toast.error("Failed to load pricing plans");
         }
       } catch (error) {
         toast.error("Error fetching pricing plans");

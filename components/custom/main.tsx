@@ -63,7 +63,7 @@ export function Main() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex-col overflow-hidden">
-        <div className="flex flex-1 h-[calc(100vh-64px)]">         <Sidebar />
+        <div className="flex flex-1 h-[calc(100vh-64px)]  mt-14">         <Sidebar />
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
