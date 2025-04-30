@@ -5,6 +5,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import axios from "axios";
+
 import { toast } from "sonner";
 import { ArrowUpIcon } from "@/components/custom/icons";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
@@ -31,7 +33,7 @@ export default function Page() {
   const [chatId, setChatId] = useState<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-
+  
   const submitFollowUp = () => {
     if (!input.trim()) {
       toast.error("Message cannot be empty");
@@ -69,6 +71,7 @@ export default function Page() {
             ...prev,
             { id: Date.now(), text: data.result, user: false },
           ]);
+
         }
         setIsLoading(false);
       };
