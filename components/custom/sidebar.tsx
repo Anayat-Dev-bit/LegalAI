@@ -11,6 +11,7 @@ import imageUrl from "../../public/images/legal-icon .png";
 import { toast } from "sonner";
 import { X, Home, DollarSign, LogOut, Clock, Menu, Sparkles, Trash2, Settings } from "lucide-react";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 export function Sidebar() {
   const [isOpen, setIsOpen] = useState(true);
@@ -18,6 +19,7 @@ export function Sidebar() {
   const [loading, setLoading] = useState(false);
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
   const [newChatTitle, setNewChatTitle] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -27,6 +29,7 @@ export function Sidebar() {
         setIsOpen(true);
       }
     };
+
 
     checkScreenSize();
     window.addEventListener('resize', checkScreenSize);
@@ -61,18 +64,11 @@ export function Sidebar() {
     
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
-
   const fetchChats = async () => {
+      
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-  
-      if (!token) {
-        toast.error("Authentication token not found. Please log in.");
-        window.location.href = "/";
-        setLoading(false);
-        return;
-      }
   
       const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`, {
         headers: {
@@ -82,17 +78,55 @@ export function Sidebar() {
       });
   
       const data = res.data;
-      if (res.status === 200 && data.result) {
-        setChats(data.result);
+      if (res.status === 200 && data.data) {
+        setChats(data.data);
+        console.log(data.data);
       } else {
         // toast.error(data.message || "Failed to load chat history.");
       }
-    } catch (error) {
-      // toast.error("Failed to load chat history. Check your connection.");
+    } catch (error: any) {
+      if (error.response && error.response.status === 401) {
+        localStorage.removeItem("token"); // Optional: clear invalid token
+        router.push("/login");
+      } else {
+        console.error("An error occurred while fetching chats:", error);
+        // Optionally show a toast or log error
+      }
     } finally {
       setLoading(false);
     }
   };
+  // const fetchChats = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const token = localStorage.getItem("token");
+  
+  //     if (!token) {
+  //       toast.error("Authentication token not found. Please log in.");
+  //       window.location.href = "/";
+  //       setLoading(false);
+  //       return;
+  //     }
+  
+  //     const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`, {
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //     });
+  
+  //     const data = res.data;
+  //     if (res.status === 200 && data.result) {
+  //       setChats(data.result);
+  //     } else {
+  //       // toast.error(data.message || "Failed to load chat history.");
+  //     }
+  //   } catch (error) {
+  //     // toast.error("Failed to load chat history. Check your connection.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const deleteChat = async (chatId: string) => {
     try {
