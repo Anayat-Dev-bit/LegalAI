@@ -69,7 +69,8 @@ export function Sidebar() {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-  
+      console.log(token ,"history")
+
    
   
       const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`, {
@@ -78,17 +79,16 @@ export function Sidebar() {
           Authorization: `Bearer ${token}`,
         },
       });
-  
+  console.log(res ,"history")
       const data = res.data;
       if (res.status=== 200 && data.result) {
         setChats(data.result);
       } else {
-        router.push("/login");
         // toast.error(data.message || "Failed to load chat history.");
       }
     }  catch (error: any) {
       if (error.response && error.response.status === 401) {
-        localStorage.removeItem("token"); // Optional: clear invalid token
+        localStorage.removeItem("token"); 
         router.push("/login");
       } else {
         console.error("An error occurred while fetching chats:", error);
@@ -159,7 +159,22 @@ export function Sidebar() {
       console.error("Sign out error:", error);
     }
   };
+  const handleSidebarUpdate = () => {
+    fetchChats(); 
+  };
 
+  useEffect(() => {
+    const handleChatUpdated = () => {
+      fetchChats();
+    };
+  
+    window.addEventListener("chatUpdated", handleChatUpdated);
+  
+    return () => {
+      window.removeEventListener("chatUpdated", handleChatUpdated);
+    };
+  }, []);
+  
   useEffect(() => {
     fetchChats();
   }, []);

@@ -63,6 +63,8 @@ export default function Page() {
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.id) setChatId(data.id);
+        window.dispatchEvent(new CustomEvent("chatUpdated"));
+
         if (data.result === "Authenticated") {
           return;
         }
@@ -93,6 +95,8 @@ console.log()
         ...(chatId && { id: chatId }),
       };
       websocket.send(JSON.stringify(payload));
+      window.dispatchEvent(new CustomEvent("chatUpdated"));
+
     }
   };
 
