@@ -110,66 +110,7 @@ export default function ChatPage() {
     }
   }, [params.id, router]);
 
-  // WebSocket functions
-  // const submitFollowUp = () => {
-  //   if (!input.trim()) {
-  //     toast.error("Message cannot be empty");
-  //     return;
-  //   }
-
-  //   // Add user message immediately
-  //   const userMessage = {
-  //     id: Date.now(),
-  //     text: input,
-  //     user: true,
-  //   };
-  //   setMessages((prev) => [...prev, userMessage]);
-  //   setInput("");
-  //   setIsLoading(true);
-
-  //   if (!websocket || websocket.readyState !== WebSocket.OPEN) {
-  //     const token = localStorage.getItem("token");
-  //     const wsUrl = `ws://192.168.18.43:8002/ws/search_engine_with_agent_v1/${token}`;
-
-  //     const ws = new WebSocket(wsUrl);
-
-  //     ws.onopen = () => {
-  //       ws.send(JSON.stringify({ input_query: input.trim() }));
-  //     };
-
-  //     ws.onmessage = (event) => {
-  //       const data = JSON.parse(event.data);
-  //       if (data.chat_id) setChatId(data.chat_id);
-  //       if (data.result === "Authenticated") {
-  //         return;
-  //       }
-  //       if (data.result) {
-  //         setMessages((prev) => [
-  //           ...prev,
-  //           { id: Date.now(), text: data.result, user: false },
-  //         ]);
-  //       }
-  //       setIsLoading(false);
-  //     };
-
-  //     ws.onerror = (error) => {
-  //       console.error("WebSocket error:", error);
-  //       setIsLoading(false);
-  //     };
-
-  //     ws.onclose = () => {
-  //       console.log("WebSocket closed");
-  //     };
-
-  //     setWebSocket(ws);
-  //   } else {
-  //     const payload = {
-  //       input_query: input.trim(),
-  //       ...(chatId && { id: chatId }),
-  //     };
-  //     websocket.send(JSON.stringify(payload));
-  //   }
-  // };
+  
   const submitFollowUp = () => {
     if (!input.trim()) {
       toast.error("Message cannot be empty");
