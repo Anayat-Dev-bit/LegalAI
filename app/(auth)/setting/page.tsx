@@ -1,14 +1,4 @@
 
-
-
-
-
-
-
-
-
-
-
 "use client";
 
 import { Sidebar } from "@/components/custom/sidebar";
@@ -284,7 +274,7 @@ export default function SettingsPage() {
           </motion.div>
 
           {/* Premium Feature Suggestion */}
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
@@ -308,7 +298,7 @@ export default function SettingsPage() {
                 </motion.button>
               </div>
             </div>
-          </motion.div>
+          </motion.div> */}
         </div>
       </motion.div>
     </div>

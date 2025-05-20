@@ -6,7 +6,6 @@ const Pricing = () => {
   const [planType, setPlanType] = useState("monthly");
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
-  // Dummy data for pricing plans
   const dummyPricingData = [
     {
       plan_id: "1",

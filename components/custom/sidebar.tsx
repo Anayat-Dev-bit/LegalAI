@@ -337,10 +337,10 @@ export function Sidebar() {
         `}</style>
         
         {/* Footer */}
-        <div className="p-4 border-t border-gray-800 text-xs text-gray-500">
+        {/* <div className="p-4 border-t border-gray-800 text-xs text-gray-500">
           <p>LegalAI © {new Date().getFullYear()}</p>
           <p className="mt-1">Powered by DatalyticsAI</p>
-        </div>
+        </div> */}
       </div>
     </>
   );

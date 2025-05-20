@@ -205,7 +205,7 @@ console.log(response)
 </div>
 
           {/* Value Proposition */}
-          <div className="mt-20 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/30 dark:to-blue-900/30 rounded-2xl p-8 md:p-12">
+          {/* <div className="mt-20 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/30 dark:to-blue-900/30 rounded-2xl p-8 md:p-12">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">
                 Why Choose LegalAI Premium?
@@ -240,10 +240,10 @@ console.log(response)
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
 
           {/* FAQ/Footer */}
-          <div className="mt-16 text-center">
+          {/* <div className="mt-16 text-center">
             <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">
               Have questions about our plans?
             </h3>
@@ -257,7 +257,7 @@ console.log(response)
               Contact Our Team
               <FaRocket className="ml-2" />
             </Link>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
