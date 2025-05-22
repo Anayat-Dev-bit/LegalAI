@@ -138,11 +138,11 @@ console.log(response)
         onMouseLeave={() => setHoveredCard(null)}
       >
         {/* Rest of your card content remains the same */}
-        {plan.test_product && (
+        {/* {plan.test_product && (
           <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-4 py-1 rounded-full">
             SPECIAL OFFER
           </div>
-        )}
+        )} */}
         
         <div className="flex items-center mb-6">
           <div className="bg-gradient-to-br from-purple-100 to-blue-100 dark:from-purple-900/20 dark:to-blue-900/20 w-14 h-14 rounded-xl flex items-center justify-center mr-4">
