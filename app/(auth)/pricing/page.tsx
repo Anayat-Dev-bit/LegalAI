@@ -130,7 +130,7 @@ console.log(response)
         className={`relative flex flex-col h-full rounded-2xl p-8 border-2 transition-all duration-300 ${
           plan.plan_name.includes("premium")
             ? "border-purple-500 dark:border-purple-400 bg-gradient-to-b from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 shadow-xl"
-            : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg"
+            : "border-purple-500 dark:border-purple-400 bg-white dark:bg-gray-800 shadow-lg"
         } ${
           hoveredCard === plan.id ? "transform scale-[1.02] shadow-2xl" : ""
         }`}
