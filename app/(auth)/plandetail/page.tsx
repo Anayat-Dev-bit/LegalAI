@@ -91,7 +91,7 @@ export default function PlanDetails() {
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar />
       
-      <main className="flex-1 p-6 md:p-8">
+      <main className="flex-1 p-6 md:p-8 mt-10" >
         <div className="max-w-4xl mx-auto ">
           {/* Plan Header */}
           <div className="bg-gradient-to-r from-purple-600 to-blue-500 p-6 rounded-xl shadow-md text-white mb-6">
@@ -182,7 +182,7 @@ export default function PlanDetails() {
               </div>
 
               {/* Status Indicators */}
-              <div className="space-y-4">
+              {/* <div className="space-y-4">
                 <div className="flex items-start p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
                   <div className={`p-2 rounded-full mr-3 mt-1 ${
                     credits.credits_consumed ? "bg-red-100 text-red-500 dark:bg-red-900/50" : "bg-green-100 text-green-500 dark:bg-green-900/50"
@@ -218,7 +218,7 @@ export default function PlanDetails() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
