@@ -9,7 +9,7 @@ import Link from "next/link";
 import Image from "next/image";
 import imageUrl from "../../public/images/legal-icon .png";
 import { toast } from "sonner";
-import { X, Home, DollarSign, LogOut, Clock, Menu, Sparkles, Trash2, Settings } from "lucide-react";
+import { X, Home, DollarSign, LogOut, Clock, Menu, Sparkles, Trash2, Settings ,ClipboardList} from "lucide-react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 
@@ -228,6 +228,13 @@ export function Sidebar() {
           >
             <DollarSign className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Pricing</span>
+          </Link>
+          <Link 
+            href="/plandetail" 
+            className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
+          >
+            <ClipboardList className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
+            <span>Plan Detail</span>
           </Link>
           <Link 
                         href="/setting" 
