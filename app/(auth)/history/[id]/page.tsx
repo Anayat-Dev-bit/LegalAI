@@ -13,6 +13,7 @@ import { Sidebar } from "@/components/custom/sidebar";
 import imageUrl from "../../../../public/images/legal-icon .png";
 import DOMPurify from 'dompurify';
 import { Fragment } from 'react';
+import ReactMarkdown from 'react-markdown';
 
 interface Message {
   id: number;
@@ -190,20 +191,7 @@ export default function ChatPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, chatData]);
-  const renderHTML = (htmlString: string) => {
-    const lines = htmlString.split('\n');
-    
-    return (
-      <div>
-        {lines.map((line, i) => (
-          <Fragment key={i}>
-            {i > 0 && <br />}
-            <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(line) }} />
-          </Fragment>
-        ))}
-      </div>
-    );
-  };
+ 
   if (!chatData) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
@@ -274,8 +262,20 @@ export default function ChatPage() {
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
             <div className="prose prose-p:my-3 prose-p:last:my-0 max-w-none text-gray-800 dark:text-gray-200">
-            {renderHTML(message.answer)}
-
+            {/* {renderHTML(message.answer)} */}
+      <ReactMarkdown components={{
+        h1: ({node, ...props}) => <h1 className="text-2xl font-bold my-4" {...props} />,
+        h2: ({node, ...props}) => <h2 className="text-xl font-bold my-3" {...props} />,
+        h3: ({node, ...props}) => <h3 className="text-lg font-bold my-2" {...props} />,
+        strong: ({node, ...props}) => <strong className="font-bold" {...props} />,
+        a: ({node, ...props}) => <a className="text-blue-600 hover:underline" {...props} />,
+        ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-1 my-2" {...props} />,
+        ol: ({node, ...props}) => <ol className="list-decimal pl-5 space-y-1 my-2" {...props} />,
+        li: ({node, ...props}) => (
+          <li className="[&>p]:inline [&>p]:m-0" {...props} />
+        ),
+      }}
+    >{message.answer}</ReactMarkdown> 
             </div>
             <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
               {formatDateTime(message.created_at)}

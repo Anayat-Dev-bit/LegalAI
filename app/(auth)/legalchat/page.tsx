@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import imageUrl from "../../../public/images/legal-icon .png";
 import DOMPurify from 'dompurify';
 import { Fragment } from 'react';
+import ReactMarkdown from 'react-markdown';
 
 export default function Page() {
   const [messages, setMessages] = useState<
@@ -104,20 +105,7 @@ console.log()
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-  const renderHTML = (htmlString: string) => {
-    const lines = htmlString.split('\n');
-    
-    return (
-      <div>
-        {lines.map((line, i) => (
-          <Fragment key={i}>
-            {i > 0 && <br />}
-            <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(line) }} />
-          </Fragment>
-        ))}
-      </div>
-    );
-  };
+  
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden">
       <Sidebar />
@@ -166,7 +154,20 @@ console.log()
                         {/* {message.text.split("\n").map((para, idx) => (
                           <p key={idx}>{para || <br />}</p>
                         ))} */}
-                                    {renderHTML(message.text)}
+                                <ReactMarkdown components={{
+        h1: ({node, ...props}) => <h1 className="text-2xl font-bold my-4" {...props} />,
+        h2: ({node, ...props}) => <h2 className="text-xl font-bold my-3" {...props} />,
+        h3: ({node, ...props}) => <h3 className="text-lg font-bold my-2" {...props} />,
+        strong: ({node, ...props}) => <strong className="font-bold" {...props} />,
+        a: ({node, ...props}) => <a className="text-blue-600 hover:underline" {...props} />,
+        ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-1 my-2" {...props} />,
+        ol: ({node, ...props}) => <ol className="list-decimal pl-5 space-y-1 my-2" {...props} />,
+        li: ({node, ...props}) => (
+          <li className="[&>p]:inline [&>p]:m-0" {...props} />
+        ),
+      }}
+    >{message.text}</ReactMarkdown>   
+       {/* {renderHTML(message.text)} */}
 
                       </div>
                     </div>
