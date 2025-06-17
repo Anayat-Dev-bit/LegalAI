@@ -8,6 +8,7 @@ import axios from "axios";
 
 import { AuthForm } from "@/components/custom/auth-form";
 import { SubmitButton } from "@/components/custom/submit-button";
+import errorMap from "zod/locales/en.js";
 
 export default function Page() {
   const router = useRouter();
@@ -59,7 +60,8 @@ export default function Page() {
       }
     } catch (error: any) {
       console.error("Error details:", error);
-  
+          console.log(error)
+
       if (error.response) {
         // Show error message from API
         toast.error(error.response.data.message || "Failed to sign up. Please try again.");
