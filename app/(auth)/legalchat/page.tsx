@@ -53,7 +53,7 @@ export default function Page() {
 
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
       const token = localStorage.getItem("token");
-      const wsUrl = `ws://192.168.18.43:8002/ws/search_engine_with_agent_v1/${token}`;
+      const wsUrl = `ws://https://legalai-api.onrender.com:8002/ws/search_engine_with_agent_v1/${token}`;
 
       const ws = new WebSocket(wsUrl); {/* Input area */}
    
