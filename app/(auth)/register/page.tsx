@@ -8,7 +8,7 @@ import axios from "axios";
 
 import { AuthForm } from "@/components/custom/auth-form";
 import { SubmitButton } from "@/components/custom/submit-button";
-import errorMap from "zod/locales/en.js";
+// import errorMap from "zod/locales/en.js";
 
 export default function Page() {
   const router = useRouter();
