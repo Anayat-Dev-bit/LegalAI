@@ -430,7 +430,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                   const token = localStorage.getItem("token");
                   try {
                     const response = await axios.post(
-                      "http://192.168.18.43:8000/legal/create_contract",
+                      "http://legalai-api.onrender.com/legal/create_contract",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {
