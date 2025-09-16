@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import axios from "axios";
+import Cookies from "js-cookie"
 
 import { AuthForm } from "@/components/custom/auth-form";
 import { SubmitButton } from "@/components/custom/submit-button";
@@ -33,6 +34,11 @@ console.log(response,"login")
       if (response.data.status === 200) {
         const accessToken = response.data.result.token.access;
         localStorage.setItem("token", accessToken);
+          Cookies.set("token", accessToken, {
+  expires: 7,
+  domain: "localhost",
+  sameSite: "Lax",
+});
         toast.success("Login successful!");
         // router.refresh();
         router.push("/"); 

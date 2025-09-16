@@ -70,15 +70,7 @@ const Pricing = () => {
 
   return (
     <div>
-      {/* <Toaster
-        position="top-right"
-        reverseOrder={false}
-        toastOptions={{
-          style: {
-            marginTop: "50px",
-          },
-        }}
-      /> */}
+    
 
       <div className="flex flex-col mt-2 p-3 p-md-5 justify-center items-center">
         <section style={{ backgroundColor: "white", marginTop: "-30px", width: "100%" }}>

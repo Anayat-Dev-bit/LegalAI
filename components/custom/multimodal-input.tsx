@@ -157,15 +157,7 @@ export function MultimodalInput() {
   {isDraftEnabled ? "Draft Legal Document" : "Enable Draft"}
 </button>
 
-{/* <Button
-    onClick={() => setIsDraftEnabled(!isDraftEnabled)}
-    className={`mt-2 py-2 px-4 rounded-md text-white  ${
-      isDraftEnabled ? "bg-[#00a689] hover:bg-[#008f76] " : "bg-gray-400 cursor-not-allowed"
-    }`}
-    disabled={!isDraftEnabled}
-  >
-    Draft Legal Document
-  </Button> */}
+
   </div>   
 
 <style jsx>{`

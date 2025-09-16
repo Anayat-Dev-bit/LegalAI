@@ -45,7 +45,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   const router = useRouter();
   const [isDraftEnabled, setIsDraftEnabled] = useState(true);
   const [legalInputQuery, setLegalInputQuery] = useState<string | null>(null);
-
+console.log(contractId)
   useEffect(() => {
     const savedQuery = localStorage.getItem("legal_input_query");
     if (savedQuery) {
@@ -67,7 +67,9 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   
   useEffect(() => {
     const token = localStorage.getItem("token");
-    let wsUrl = `wss://legalai-api.onrender.com/ws/legal_contract_chat/${token}`;
+        let wsUrl = `ws://192.168.18.37:8001/ws/legal_contract_chat/${token}`;
+
+    // let wsUrl = `wss://legalai-api.onrender.com/ws/legal_contract_chat/${token}`;
     const ws = new WebSocket(wsUrl);
   
     ws.onopen = () => {
@@ -164,10 +166,14 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
     e.preventDefault();
     setisLoading(true);
     const token = localStorage.getItem("token");
+  console.log("Contract ID being sent:", contractId);
 
     try {
       const response = await axios.post(
-        "https://legalai-api.onrender.com/legal/create_contract",
+        
+                // "http://192.168.18.43:8001/legal/create_contract",
+
+        "http://192.168.18.37:8000/legal/create_contract",
         { contract_id: contractId },
         {
           headers: {
@@ -176,6 +182,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           },
         }
       );
+  console.log("Contract response:", response);
 
       if (response.status === 200 && response.data.result) {
         const { pdf_file } = response.data.result;
@@ -185,10 +192,11 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           link.download = pdf_file.split("/").pop()!;
           link.click();
         }
-        toast.success("Contract downloaded successfully!");
+                toast.success(response.data.message);
+
         setShowConfirmationModal(true);
       } else {
-        toast.error("Failed to generate contract.");
+        toast.error(response.data.message);
       }
     } catch (error) {
       console.error("Error downloading contract:", error);
@@ -430,7 +438,9 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                   const token = localStorage.getItem("token");
                   try {
                     const response = await axios.post(
-                      "https://legalai-api.onrender.com/legal/create_contract",
+                                      // "http://192.168.18.43:8001/legal/create_contract",
+
+                      "http://192.168.18.37:8000/legal/create_contract",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {
@@ -439,6 +449,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                         },
                       }
                     );
+                    console.log(response)
                     if (response.data.status === 200) {
                       toast.success("Contract sent successfully!");
                       setContractToSend(false);

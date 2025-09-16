@@ -198,60 +198,7 @@ console.log(response)
   </div>
 </div>
 
-          {/* Value Proposition */}
-          {/* <div className="mt-20 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/30 dark:to-blue-900/30 rounded-2xl p-8 md:p-12">
-            <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">
-                Why Choose LegalAI Premium?
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
-                  <div className="bg-purple-100 dark:bg-purple-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 mx-auto">
-                    <FiZap className="text-purple-600 dark:text-purple-400 text-xl" />
-                  </div>
-                  <h3 className="font-semibold text-lg mb-2">Unlimited Creativity</h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    Generate high-quality legal content without restrictions
-                  </p>
-                </div>
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
-                  <div className="bg-blue-100 dark:bg-blue-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 mx-auto">
-                    <FaGem className="text-blue-600 dark:text-blue-400 text-xl" />
-                  </div>
-                  <h3 className="font-semibold text-lg mb-2">Priority Support</h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    Get fast responses from our expert support team
-                  </p>
-                </div>
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
-                  <div className="bg-amber-100 dark:bg-amber-900/30 w-12 h-12 rounded-lg flex items-center justify-center mb-4 mx-auto">
-                    <FaCrown className="text-amber-600 dark:text-amber-400 text-xl" />
-                  </div>
-                  <h3 className="font-semibold text-lg mb-2">Advanced Features</h3>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm">
-                    Access exclusive tools for maximum productivity
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div> */}
-
-          {/* FAQ/Footer */}
-          {/* <div className="mt-16 text-center">
-            <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">
-              Have questions about our plans?
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto">
-              Our team is ready to help you choose the perfect plan for your legal practice needs.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center px-8 py-3 border border-transparent text-base font-medium rounded-xl shadow-sm text-white bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 transition-all"
-            >
-              Contact Our Team
-              <FaRocket className="ml-2" />
-            </Link>
-          </div> */}
+        
         </div>
       </div>
     </div>

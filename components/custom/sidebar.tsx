@@ -1,7 +1,3 @@
-
-
-
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,9 +5,21 @@ import Link from "next/link";
 import Image from "next/image";
 import imageUrl from "../../public/images/legal-icon .png";
 import { toast } from "sonner";
-import { X, Home, DollarSign, LogOut, Clock, Menu, Sparkles, Trash2, Settings ,ClipboardList} from "lucide-react";
+import {
+  X,
+  Home,
+  DollarSign,
+  LogOut,
+  Clock,
+  Menu,
+  Sparkles,
+  Trash2,
+  Settings,
+  ClipboardList,
+} from "lucide-react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 
 export function Sidebar() {
   const [isOpen, setIsOpen] = useState(true);
@@ -23,19 +31,18 @@ export function Sidebar() {
 
   useEffect(() => {
     const checkScreenSize = () => {
-      if (window.innerWidth <= 768) { 
+      if (window.innerWidth <= 768) {
         setIsOpen(false);
       } else {
         setIsOpen(true);
       }
     };
 
-
     checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
+    window.addEventListener("resize", checkScreenSize);
 
     return () => {
-      window.removeEventListener('resize', checkScreenSize);
+      window.removeEventListener("resize", checkScreenSize);
     };
   }, []);
 
@@ -56,45 +63,51 @@ export function Sidebar() {
     const date = new Date(dateString);
     const now = new Date();
     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-    
+
     if (diffInSeconds < 60) return "Just now";
-    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} min ago`;
-    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
-    if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`;
-    
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (diffInSeconds < 3600)
+      return `${Math.floor(diffInSeconds / 60)} min ago`;
+    if (diffInSeconds < 86400)
+      return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+    if (diffInSeconds < 604800)
+      return `${Math.floor(diffInSeconds / 86400)} days ago`;
+
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
- 
+
   const fetchChats = async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-      console.log(token ,"history")
+      console.log(token, "history");
 
-   
-  
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`, {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-  console.log(res ,"history")
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      console.log(res, "history");
       const data = res.data;
-      if (res.status=== 200 && data.result) {
+      if (res.status === 200 && data.result) {
         setChats(data.result);
       } else {
         // toast.error(data.message || "Failed to load chat history.");
       }
-    }  catch (error: any) {
+    } catch (error: any) {
       if (error.response && error.response.status === 401) {
-        localStorage.removeItem("token"); 
+        localStorage.removeItem("token");
+        Cookies.remove("token", { path: "/" });
+
         router.push("/login");
       } else {
         console.error("An error occurred while fetching chats:", error);
         // Optionally show a toast or log error
       }
-    }  finally {
+    } finally {
       setLoading(false);
     }
   };
@@ -119,7 +132,7 @@ export function Sidebar() {
 
       if (res.status === 200) {
         toast.success("Chat deleted successfully");
-        setChats(chats.filter(chat => chat.id !== chatId));
+        setChats(chats.filter((chat) => chat.id !== chatId));
       } else {
         toast.error(res.data.message || "Failed to delete chat.");
       }
@@ -131,12 +144,14 @@ export function Sidebar() {
   const handleSignOut = async () => {
     try {
       const token = localStorage.getItem("token");
-      console.log(token)
+      Cookies.remove("token", { path: "/" });
+
+      console.log(token);
       if (!token) {
         toast.error("No active session found");
         return;
       }
-  
+
       const res = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/auth/api/sign_out`,
         {},
@@ -147,7 +162,7 @@ export function Sidebar() {
           },
         }
       );
-  
+
       if (res.status === 200) {
         localStorage.removeItem("token");
         window.location.href = "/login";
@@ -160,21 +175,21 @@ export function Sidebar() {
     }
   };
   const handleSidebarUpdate = () => {
-    fetchChats(); 
+    fetchChats();
   };
 
   useEffect(() => {
     const handleChatUpdated = () => {
       fetchChats();
     };
-  
+
     window.addEventListener("chatUpdated", handleChatUpdated);
-  
+
     return () => {
       window.removeEventListener("chatUpdated", handleChatUpdated);
     };
   }, []);
-  
+
   useEffect(() => {
     fetchChats();
   }, []);
@@ -205,8 +220,8 @@ export function Sidebar() {
               LegalAI
             </div>
           </div>
-          <button 
-            onClick={() => setIsOpen(false)} 
+          <button
+            onClick={() => setIsOpen(false)}
             className="text-gray-400 hover:text-white transition-colors p-1 rounded-full hover:bg-gray-800"
           >
             <X size={20} />
@@ -215,38 +230,38 @@ export function Sidebar() {
 
         {/* Navigation */}
         <nav className="mt-4 px-2 space-y-1">
-          <Link 
-            href="/" 
+          <Link
+            href="/"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <Home className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Dashboard</span>
           </Link>
-          <Link 
-            href="/pricing" 
+          <Link
+            href="/pricing"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <DollarSign className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Pricing</span>
           </Link>
-          <Link 
-            href="/plandetail" 
+          <Link
+            href="/plandetail"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <ClipboardList className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Plan Detail</span>
           </Link>
-          <Link 
-                        href="/setting" 
-                        className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
-                        >
-                        <Settings className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
-                        <span>Settings</span>
-                    </Link>
+          <Link
+            href="/setting"
+            className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
+          >
+            <Settings className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
+            <span>Settings</span>
+          </Link>
           <button
             className="flex items-center w-full px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
             onClick={handleSignOut}
-            >
+          >
             <LogOut className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Sign Out</span>
           </button>
@@ -256,9 +271,11 @@ export function Sidebar() {
         <div className="mt-6 px-4 flex-1 overflow-hidden flex flex-col">
           <div className="flex items-center text-gray-400 mb-3">
             <Clock className="w-5 h-5 mr-2" />
-            <h3 className="font-medium text-sm uppercase tracking-wider">Chat History</h3>
+            <h3 className="font-medium text-sm uppercase tracking-wider">
+              Chat History
+            </h3>
           </div>
-          
+
           {loading ? (
             <div className="flex flex-col items-center justify-center flex-1">
               <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#6f00ff] mb-2"></div>
@@ -268,47 +285,48 @@ export function Sidebar() {
             <div className="space-y-2 flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent hover:scrollbar-thumb-gray-500">
               {chats
                 .slice()
-                .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                .sort(
+                  (a, b) =>
+                    new Date(b.created_at).getTime() -
+                    new Date(a.created_at).getTime()
+                )
                 .map((chat) => (
-                  <div 
+                  <div
                     key={chat.id}
                     className="group p-3 bg-gray-800/80 rounded-lg hover:bg-gray-700/80 transition-colors border border-gray-700 hover:border-gray-600"
                   >
-                 
-                      <div className="flex items-start">
-                        <Link 
-                          href={`/history/${chat.id}`} 
-                          passHref
-                          className="flex-1 min-w-0"
-                        >
-                          <div className="flex items-start">
-                            <div className="bg-[#6f00ff]/20 p-1.5 rounded-lg mr-3 group-hover:bg-[#6f00ff]/30 transition-colors">
-                              <Sparkles className="w-4 h-4 text-[#6f00ff]" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-100 truncate">
-                                {chat.title || "New Chat"}
-                              </p>
-                              <div className="flex justify-between items-center mt-1">
-                                <span className="text-xs text-gray-400">
-                                  {formatTimeAgo(chat.created_at)}
-                                </span>
-                              </div>
+                    <div className="flex items-start">
+                      <Link
+                        href={`/history/${chat.id}`}
+                        passHref
+                        className="flex-1 min-w-0"
+                      >
+                        <div className="flex items-start">
+                          <div className="bg-[#6f00ff]/20 p-1.5 rounded-lg mr-3 group-hover:bg-[#6f00ff]/30 transition-colors">
+                            <Sparkles className="w-4 h-4 text-[#6f00ff]" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-100 truncate">
+                              {chat.title || "New Chat"}
+                            </p>
+                            <div className="flex justify-between items-center mt-1">
+                              <span className="text-xs text-gray-400">
+                                {formatTimeAgo(chat.created_at)}
+                              </span>
                             </div>
                           </div>
-                        </Link>
-                        <div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                         
-                          <button
-                            onClick={() => deleteChat(chat.id)}
-                            className="text-gray-400 hover:text-red-500 p-1"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
                         </div>
+                      </Link>
+                      <div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => deleteChat(chat.id)}
+                          className="text-gray-400 hover:text-red-500 p-1"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                   
+                    </div>
                   </div>
                 ))}
             </div>
@@ -318,7 +336,9 @@ export function Sidebar() {
                 <Clock className="w-6 h-6 text-gray-500" />
               </div>
               <p className="text-sm text-gray-300">No chat history yet</p>
-              <p className="text-xs text-gray-500 mt-1">Your conversations will appear here</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Your conversations will appear here
+              </p>
             </div>
           )}
         </div>
@@ -342,12 +362,6 @@ export function Sidebar() {
             scrollbar-color: #4b5563 transparent; /* thumb and track */
           }
         `}</style>
-        
-        {/* Footer */}
-        {/* <div className="p-4 border-t border-gray-800 text-xs text-gray-500">
-          <p>LegalAI © {new Date().getFullYear()}</p>
-          <p className="mt-1">Powered by DatalyticsAI</p>
-        </div> */}
       </div>
     </>
   );
