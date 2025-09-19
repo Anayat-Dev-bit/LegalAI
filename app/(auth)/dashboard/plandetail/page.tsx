@@ -79,7 +79,6 @@ export default function PlanDetails() {
   if (!credits) {
     return (
       <div className="flex min-h-screen">
-        <Sidebar />
         <div className="flex-1 flex items-center justify-center p-8 text-gray-600 dark:text-gray-300">
           No active subscription found. Please subscribe to a plan.
         </div>
@@ -89,7 +88,6 @@ export default function PlanDetails() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Sidebar />
       
       <main className="flex-1 p-6 md:p-8 mt-10" >
         <div className="max-w-4xl mx-auto ">

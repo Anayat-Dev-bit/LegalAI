@@ -67,9 +67,9 @@ console.log(contractId)
   
   useEffect(() => {
     const token = localStorage.getItem("token");
-        let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
+        let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
 
-    // let wsUrl = `wss://legalai-api.onrender.com/ws/legal_contract_chat/${token}`;
+        // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
     const ws = new WebSocket(wsUrl);
   
     ws.onopen = () => {
@@ -173,7 +173,7 @@ console.log(contractId)
         
                 // "http://192.168.18.43:8001/legal/create_contract",
 
-        "http://192.168.18.37:8000/legal/create_contract",
+        "http://192.168.18.43:8002/legal/create_contract",
         { contract_id: contractId },
         {
           headers: {
@@ -440,7 +440,7 @@ console.log(contractId)
                     const response = await axios.post(
                                       // "http://192.168.18.43:8001/legal/create_contract",
 
-                      "http://192.168.18.37:8000/legal/create_contract",
+                      "http://192.168.18.43:8002/legal/create_contract",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {

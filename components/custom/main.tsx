@@ -42,7 +42,6 @@ export function Main() {
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex-col overflow-hidden">
       <div className="flex flex-1 h-[calc(100vh-64px)]  mt-14">
         {" "}
-        <Sidebar />
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -86,13 +85,13 @@ export function Main() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <Link href="/legalchat">
+            <Link href="/dashboard/legalchat">
               <Button className="px-8 py-6 text-lg font-semibold rounded-xl bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2">
                 <FaRocket className="text-lg" />
                 Legal AI Chat
               </Button>
             </Link>
-            <Link href="/generatedocuments">
+            <Link href="/dashboard/generatedocuments">
               <Button className="px-8 py-6 text-lg font-semibold rounded-xl bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2">
                 <FaFileContract className="text-lg" />
                 Generate Documents

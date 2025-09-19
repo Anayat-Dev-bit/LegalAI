@@ -21,7 +21,11 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 
-export function Sidebar() {
+export function Sidebar({
+  isSidebarOpen,
+}: {
+  isSidebarOpen: (open: boolean) => void;
+}) {
   const [isOpen, setIsOpen] = useState(true);
   const [chats, setChats] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -161,7 +165,7 @@ export function Sidebar() {
             Authorization: `Bearer ${token}`,
           },
         }
-      );
+      );console.log(res)
 
       if (res.status === 200) {
         localStorage.removeItem("token");
@@ -231,28 +235,28 @@ export function Sidebar() {
         {/* Navigation */}
         <nav className="mt-4 px-2 space-y-1">
           <Link
-            href="/"
+            href="/dashboard"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <Home className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Dashboard</span>
           </Link>
           <Link
-            href="/pricing"
+            href="/dashboard/pricing"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <DollarSign className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Pricing</span>
           </Link>
           <Link
-            href="/plandetail"
+            href="/dashboard/plandetail"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <ClipboardList className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Plan Detail</span>
           </Link>
           <Link
-            href="/setting"
+            href="/dashboard/setting"
             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
           >
             <Settings className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
@@ -276,12 +280,7 @@ export function Sidebar() {
             </h3>
           </div>
 
-          {loading ? (
-            <div className="flex flex-col items-center justify-center flex-1">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#6f00ff] mb-2"></div>
-              <span className="text-sm text-gray-400">Loading chats...</span>
-            </div>
-          ) : chats.length > 0 ? (
+         { chats.length > 0 ? (
             <div className="space-y-2 flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent hover:scrollbar-thumb-gray-500">
               {chats
                 .slice()
@@ -331,7 +330,7 @@ export function Sidebar() {
                 ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center flex-1 text-center">
+            <div className="flex flex-col items-center justify-center flex-1 text-center " >
               <div className="bg-gray-800/50 p-4 rounded-full mb-3">
                 <Clock className="w-6 h-6 text-gray-500" />
               </div>

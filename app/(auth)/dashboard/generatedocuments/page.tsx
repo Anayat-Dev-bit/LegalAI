@@ -229,7 +229,6 @@ import { FollowUpQuestion } from "@/components/custom/followup-question";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { ArrowUpIcon } from "@/components/custom/icons";
-import { Sidebar } from "@/components/custom/sidebar";
 
 // This ensures the page is rendered on each request
 export const dynamic = 'force-dynamic';
@@ -294,7 +293,6 @@ function LegalContractAssistant() {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       {/* Sidebar */}
-      <Sidebar />
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col ml-0 md:ml-64 transition-all duration-300">

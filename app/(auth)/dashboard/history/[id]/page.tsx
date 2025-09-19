@@ -133,7 +133,7 @@ export default function ChatPage() {
   
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
       const token = localStorage.getItem("token");
-            const wsUrl = `ws://192.168.18.43:8002/ws/search_engine_with_agent_v1/${token}`;
+            const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/search_engine_with_agent_v1/${token}`;
 
       // const wsUrl = `wss://legalai-api.onrender.com/ws/search_engine_with_agent_v1/${token}`;
       console.log("[WebSocket] Creating new connection to:", wsUrl);
@@ -213,7 +213,6 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden">
-      <Sidebar />
 
       <div className="flex-1 flex flex-col ml-72">
         {/* Header */}
