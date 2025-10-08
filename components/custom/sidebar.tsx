@@ -296,7 +296,7 @@ export function Sidebar({
                   >
                     <div className="flex items-start">
                       <Link
-                        href={`/history/${chat.id}`}
+                        href={`/dashboard/history/${chat.id}`}
                         passHref
                         className="flex-1 min-w-0"
                       >

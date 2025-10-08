@@ -64,19 +64,27 @@ console.log(contractId)
     const newUrl = `${pathname}?draft=${newState}`;
     window.history.pushState({}, "", newUrl);
   };
-  
-  useEffect(() => {
+   useEffect(() => {
+    
     const token = localStorage.getItem("token");
         let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
 
         // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
     const ws = new WebSocket(wsUrl);
-  
     ws.onopen = () => {
-      setLoading(true);
-      const messageToSend = JSON.stringify({ input_query: inputQuery });
-      ws.send(messageToSend);
-    };
+    console.log("WebSocket connected");
+    setWebSocket(ws);
+
+    // send initial query if exists
+    if (inputQuery) {
+      ws.send(JSON.stringify({ input_query: inputQuery }));
+    }
+  };
+    // ws.onopen = () => {
+    //   setLoading(true);
+    //   const messageToSend = JSON.stringify({ input_query: inputQuery });
+    //   ws.send(messageToSend);
+    // };
   
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -130,7 +138,73 @@ console.log(contractId)
     return () => {
       ws.close();
     };
-  }, [inputQuery, isDraftEnabled]);
+  }, []);
+  // useEffect(() => {
+  //   const token = localStorage.getItem("token");
+  //       let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
+
+  //       // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
+  //   const ws = new WebSocket(wsUrl);
+  
+  //   ws.onopen = () => {
+  //     setLoading(true);
+  //     const messageToSend = JSON.stringify({ input_query: inputQuery });
+  //     ws.send(messageToSend);
+  //   };
+  
+  //   ws.onmessage = (event) => {
+  //     const data = JSON.parse(event.data);
+  
+  //     if (data.question_id && data.question) {
+  //       setLoading(false);
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         { id: data.question_id, type: "question", text: data.question },
+  //       ]);
+  //     } else if (data.result === "All questions answered." && data.contract_id) {
+  //       setContractId(data.contract_id);
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         {
+  //           id: Date.now(),
+  //           type: "answer",
+  //           text: "Your questions are answered. Download the contract below.",
+  //         },
+  //       ]);
+  //       setIsContractReady(true);
+  //     } else if (data.result) {
+  //       if (!["Authenticated", "All questions saved."].includes(data.result)) {
+  //         setLoading(false);
+  //       }
+  //       if (isFirstResult) {
+  //         setIsFirstResult(false);
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), type: "question", text: data.result },
+  //         ]);
+  //       } else {
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), type: "question", text: data.result },
+  //         ]);
+  //       }
+  //     }
+  //   };
+  
+  //   ws.onerror = (error) => {
+  //     console.error("WebSocket error:", error);
+  //   };
+  
+  //   ws.onclose = () => {
+  //     console.log("WebSocket closed");
+  //   };
+  
+  //   setWebSocket(ws);
+  
+  //   return () => {
+  //     ws.close();
+  //   };
+  // }, [inputQuery, isDraftEnabled]);
  
   const submitFollowUp = () => {
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
@@ -358,9 +432,9 @@ console.log(contractId)
       {showModal && (
         <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
           <div className="p-6 w-[300px] md:w-[400px] lg:w-[400px]">
-            <h2 className="text-2xl font-bold mb-6 text-center">Download Contract</h2>
+            <h2 className="text-2xl font-bold mb-6 text-center text-black">Download Contract</h2>
             <div className="flex justify-center space-x-4">
-              <Button
+              <Button  
                 onClick={(e) => handleDownloadContract(e)}
                 className="text-white px-6 py-3 text-lg font-semibold rounded-lg transition"
               >
@@ -383,7 +457,7 @@ console.log(contractId)
           onClose={() => setShowConfirmationModal(false)}
         >
           <div className="p-6 flex flex-col items-center">
-            <h2 className="text-xl font-bold mb-6 text-center">
+            <h2 className="text-xl text-black font-bold mb-6 text-center">
               Do you wish to share this contract with another party?
             </h2>
             <div className="flex gap-6 justify-center">
@@ -410,7 +484,7 @@ console.log(contractId)
       {contractToSend && (
         <Modal isOpen={contractToSend} onClose={() => setContractToSend(false)}>
           <div className="p-6 flex flex-col items-center">
-            <h2 className="text-xl font-bold mb-6 text-center">
+            <h2 className="text-xl  text-black font-bold mb-6 text-center">
               Please enter the recipient's email address
             </h2>
             <Textarea

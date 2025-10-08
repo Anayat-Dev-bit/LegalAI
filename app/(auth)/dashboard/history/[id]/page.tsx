@@ -10,11 +10,10 @@ import { toast } from "sonner";
 import { ChevronLeft, ArrowUp as ArrowUpIcon } from "lucide-react";
 import Image from "next/image";
 import { Sidebar } from "@/components/custom/sidebar";
-import imageUrl from "../../../../public/images/legal-icon .png";
 import DOMPurify from 'dompurify';
 import { Fragment } from 'react';
 import ReactMarkdown from 'react-markdown';
-
+import imageUrl from "../../../../../public/images/legal-icon .png"
 interface Message {
   id: number;
   question: string;
