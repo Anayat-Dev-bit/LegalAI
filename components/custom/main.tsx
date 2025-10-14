@@ -70,7 +70,7 @@ export function Main() {
             </motion.div>
             <h1 className="text-3x mb-4 md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 dark:from-purple-400 dark:to-blue-300 mb-2">
               {" "}
-              Welcome to Legal AI
+              Welcome to LegalAI
             </h1>
             <p className="text-lg  mb-4 text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               Your AI-powered legal assistant for smarter, faster legal
@@ -88,7 +88,7 @@ export function Main() {
             <Link href="/dashboard/legalchat">
               <Button className="px-8 py-6 text-lg font-semibold rounded-xl bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2">
                 <FaRocket className="text-lg" />
-                Legal AI Chat
+                LegalAI Chat
               </Button>
             </Link>
             <Link href="/dashboard/generatedocuments">

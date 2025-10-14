@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gemini.vercel.ai"),
-  title: "Legal AI",
+  title: "LegalAI",
   description: "Next.js chatbot template using the AI SDK and Gemini.",
 };
 

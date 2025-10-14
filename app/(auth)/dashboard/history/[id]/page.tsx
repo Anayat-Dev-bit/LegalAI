@@ -13,6 +13,7 @@ import { Sidebar } from "@/components/custom/sidebar";
 import DOMPurify from 'dompurify';
 import { Fragment } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { Loader2 } from "lucide-react";
 import imageUrl from "../../../../../public/images/legal-icon .png"
 interface Message {
   id: number;
@@ -195,16 +196,18 @@ export default function ChatPage() {
  
   if (!chatData) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
-        <div className="text-center">
+    <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="text-center flex flex-col items-center">
           <p className="text-xl mb-4">Loading chat...</p>
-          <button
+          {/* <button
             onClick={() => router.push("/")}
             className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-white flex items-center"
           >
             <ChevronLeft className="w-5 h-5 mr-1" />
             Back to Dashboard
-          </button>
+          </button> */}
+                  <Loader2 className="w-10 h-10 text-purple-600 animate-spin" />
+
         </div>
       </div>
     );

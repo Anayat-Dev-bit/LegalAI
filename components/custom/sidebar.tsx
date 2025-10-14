@@ -275,7 +275,7 @@ export function Sidebar({
         <div className="mt-6 px-4 flex-1 overflow-hidden flex flex-col">
           <div className="flex items-center text-gray-400 mb-3">
             <Clock className="w-5 h-5 mr-2" />
-            <h3 className="font-medium text-sm uppercase tracking-wider">
+            <h3 className="font-medium text-sm tracking-wider">
               Chat History
             </h3>
           </div>
