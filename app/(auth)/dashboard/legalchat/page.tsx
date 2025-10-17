@@ -9,8 +9,8 @@ import axios from "axios";
 
 import { toast } from "sonner";
 import { Menu, X } from "lucide-react";
+import { ChevronLeft, ArrowUp as ArrowUpIcon, Copy, Check } from "lucide-react";
 
-import { ArrowUpIcon } from "@/components/custom/icons";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 // import { Sidebar } from "@/components/custom/sidebar";
@@ -37,8 +37,34 @@ export default function Page() {
   const [chatId, setChatId] = useState<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [copiedMessageId, setCopiedMessageId] = useState<number | null>(null);
 
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+  const formatDateTime = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+  const copyToClipboard = async (text: string, messageId: number) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedMessageId(messageId);
+      toast.success("Copied to clipboard!");
+      
+      // Reset the icon after 2 seconds
+      setTimeout(() => {
+        setCopiedMessageId(null);
+      }, 2000);
+    } catch (err) {
+      console.error("Failed to copy text: ", err);
+      toast.error("Failed to copy to clipboard");
+    }
+  };
   const submitFollowUp = () => {
     if (!input.trim()) {
       toast.error("Message cannot be empty");
@@ -313,6 +339,21 @@ console.log()
                           ),
                         }}>{message.text}</ReactMarkdown>
                       </div>
+                       <div className="flex items-center justify-end mt-3">
+                                            
+                                            <button
+                                              onClick={() => copyToClipboard(message.text, message.id)}
+                                              className="flex items-center gap-1 px-2 py-1 text-xs text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+                                              title="Copy to clipboard"
+                                            >
+                                              {copiedMessageId === message.id ? (
+                                                <Check size={14} className="text-green-500" />
+                                              ) : (
+                                                <Copy size={14} />
+                                              )}
+                                              {copiedMessageId === message.id ? "Copied!" : "Copy"}
+                                            </button>
+                                          </div>
                     </div>
                   </>
                 )}

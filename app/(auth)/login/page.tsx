@@ -33,8 +33,24 @@ export default function Page() {
 console.log(response,"login")
       if (response.data.status === 200) {
         const accessToken = response.data.result.token.access;
+                const username = response.data.result.username;
+                const email = response.data.result.email;
+
         localStorage.setItem("token", accessToken);
+                localStorage.setItem("username", username);
+        localStorage.setItem("email", email);
+
+             Cookies.set("email", email, {
+  expires: 7,
+  domain: "localhost",
+  sameSite: "Lax",
+});
           Cookies.set("token", accessToken, {
+  expires: 7,
+  domain: "localhost",
+  sameSite: "Lax",
+});
+   Cookies.set("username", username, {
   expires: 7,
   domain: "localhost",
   sameSite: "Lax",

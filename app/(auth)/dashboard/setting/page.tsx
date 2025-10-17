@@ -250,27 +250,7 @@ export default function SettingsPage() {
           </motion.div>
 
           {/* Account Security Tips */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="mt-8 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border border-purple-200 dark:border-purple-800/50 rounded-2xl p-6 shadow-sm"
-          >
-            <div className="flex items-start">
-              <div className="bg-gradient-to-r from-purple-600 to-blue-500 p-2 rounded-lg mr-4">
-                <Shield className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-purple-800 dark:text-purple-200 mb-2">Security Tips</h3>
-                <ul className="list-disc list-inside space-y-2 text-purple-700 dark:text-purple-300">
-                  <li>Use a strong, unique password</li>
-                  <li>Enable two-factor authentication if available</li>
-                  <li>Never share your password with anyone</li>
-                  <li>Change your password regularly</li>
-                </ul>
-              </div>
-            </div>
-          </motion.div>
+       
 
           {/* Premium Feature Suggestion */}
           {/* <motion.div
