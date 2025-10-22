@@ -6,6 +6,7 @@ import axios from "axios";
 import { FaCrown, FaGem, FaCheck, FaSearch } from "react-icons/fa";
 import { FiFileText, FiClock } from "react-icons/fi";
 import { Sidebar } from "@/components/custom/sidebar";
+import Link from "next/link";
 
 interface UserCredits {
   credits_given: number;
@@ -120,7 +121,8 @@ export default function PlanDetails() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 {/* Contract Credits */}
                 <div className="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
-                  <div className="flex items-center mb-4">
+          
+            <Link href="/dashboard/contracts" className="block">      <div className="flex items-center mb-4">
                     <div className="bg-purple-100 dark:bg-purple-900 p-2 rounded-full mr-3">
                       <FiFileText className="text-purple-500 dark:text-purple-300" />
                     </div>
@@ -146,7 +148,7 @@ export default function PlanDetails() {
                       </span>
                     </div>
                   </div>
-                </div>
+              </Link>    </div>
 
                 {/* Search Credits */}
                 <div className="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
