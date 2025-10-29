@@ -214,40 +214,7 @@ export default function SettingsPage() {
           </motion.div>
 
           {/* Logout Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="relative group mb-8"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-blue-500 rounded-2xl opacity-0 group-hover:opacity-10 dark:group-hover:opacity-20 transition-opacity duration-300"></div>
-            <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-              <div className="bg-gradient-to-r from-red-500 to-pink-600 p-6 flex items-center">
-                <LogOut className="w-6 h-6 text-white mr-3" />
-                <h2 className="text-xl font-semibold text-white">Session</h2>
-              </div>
-              
-              <div className="p-6 md:p-8">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-                  <div className="mb-4 md:mb-0">
-                    <h3 className="text-lg font-medium text-gray-800 dark:text-white mb-2">Sign out from your account</h3>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      You'll need to sign in again to access your account.
-                    </p>
-                  </div>
-                  <motion.button
-                    onClick={handleLogout}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="px-6 py-3 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-medium rounded-xl transition-all shadow-lg hover:shadow-xl flex items-center justify-center"
-                  >
-                    <LogOut className="w-5 h-5 mr-2" />
-                    Sign Out
-                  </motion.button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+       
 
           {/* Account Security Tips */}
        

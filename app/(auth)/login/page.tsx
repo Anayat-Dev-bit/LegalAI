@@ -42,17 +42,17 @@ console.log(response,"login")
 
              Cookies.set("email", email, {
   expires: 7,
-  domain: "localhost",
+  // domain: "localhost",
   sameSite: "Lax",
 });
           Cookies.set("token", accessToken, {
   expires: 7,
-  domain: "localhost",
+  // domain: "localhost",
   sameSite: "Lax",
 });
    Cookies.set("username", username, {
   expires: 7,
-  domain: "localhost",
+  // domain: "localhost",
   sameSite: "Lax",
 });
         toast.success("Login successful!");

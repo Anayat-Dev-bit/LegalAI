@@ -32,6 +32,9 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import Error from '../../../../public/images/errorIcon.svg'
+import Image from "next/image";
+import Success from '../../../../public/images/Success Icon (1).svg'
 
 // This ensures the page is rendered on each request
 export const dynamic = 'force-dynamic';
@@ -42,6 +45,7 @@ function SuccessContent() {
   const priceId = searchParams.get("plan_id");
   const [isLoading, setIsLoading] = useState(true);
   const [isVerified, setIsVerified] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState("success");
 
   useEffect(() => {
     const verifyPayment = async () => {
@@ -70,10 +74,17 @@ function SuccessContent() {
 
         if (response.status === 200) {
           setIsVerified(true);
+            setPaymentStatus("success");
         } else {
+                    setIsVerified(false);
+
+                    setPaymentStatus("declined");
+
           toast.error("Payment verification failed");
         }
       } catch (error) {
+          setIsVerified(false);
+        setPaymentStatus("declined");
         console.error("Verification error:", error);
         toast.error("Error verifying payment");
       } finally {
@@ -85,6 +96,8 @@ function SuccessContent() {
       verifyPayment();
     } else {
       setIsLoading(false);
+
+   
     }
   }, [sessionId, priceId]);
 
@@ -95,86 +108,228 @@ function SuccessContent() {
       </div>
     );
   }
+  const handleMouseOver = (e: React.MouseEvent<HTMLAnchorElement>, hoverColor: string) => {
+    const target = e.currentTarget;
+    target.style.backgroundColor = hoverColor;
+  };
 
+  const handleMouseOut = (e: React.MouseEvent<HTMLAnchorElement>, originalColor: string) => {
+    const target = e.currentTarget;
+    target.style.backgroundColor = originalColor;
+  };
   if (!isVerified) {
     return (
-      <div className="flex-1 ml-0 md:ml-64 p-6 md:p-10 overflow-auto flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
-            Payment Verification Failed
+     <div className="flex-1 ml-0 p-6 md:p-10 overflow-auto flex items-center justify-center">
+      {/* Success Card */}
+      {paymentStatus === "success" && isVerified ? (
+        <div className="
+          w-[280px] h-[260px]
+          sm:w-[320px] sm:h-[300px]
+          md:w-[380px] md:h-[340px]
+          lg:w-[420px] lg:h-[360px]
+          rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
+        border bg-white backdrop-blur-md
+        ">
+          {/* Icon */}
+         <div
+  className="
+    flex items-center justify-center mb-4
+    
+  "
+>
+ <Image
+              src={Success}
+              alt="Success Icon"
+              width={40}
+              height={40}
+              className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
+            />
+            </div>
+
+          {/* Title */}
+          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Success!</p>
+          
+          {/* Heading */}
+          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-blue-900 mb-3">
+            Congratulations!
           </h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
-            We couldn't verify your payment. Please contact support if the problem persists.
+          
+          {/* Description */}
+          <p className="text-xs md:text-sm text-gray-500 mb-6">
+            Your subscription is now active!
           </p>
+
+          {/* Button */}
           <Link
-            href="/support"
-            className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+            href="/dashboard"
+            className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors flex justify-center items-center text-center"
+            style={{ backgroundColor: '#003366' }}
+            onMouseOver={(e) => handleMouseOver(e, '#002b59')}
+            onMouseOut={(e) => handleMouseOut(e, '#003366')}
           >
-            Contact Support
+            Continue
           </Link>
         </div>
-      </div>
+      ) : (
+        /* Declined Card */
+        <div className="
+          w-[280px] h-[260px]
+          sm:w-[320px] sm:h-[300px]
+          md:w-[380px] md:h-[340px]
+          lg:w-[420px] lg:h-[360px]
+          rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
+          bg-[#FCE8E8] border border-[#F5C2C2]
+        ">
+          {/* Icon */}
+          <div
+  className="
+    flex items-center justify-center mb-4
+    
+  "
+>
+ <Image
+              src={Error}
+              alt="error Icon"
+              width={40}
+              height={40}
+              className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
+            />
+            </div>
+
+
+          {/* Title */}
+          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Declined!</p>
+          
+          {/* Heading */}
+          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-indigo-600 mb-3">
+            Uh Oh!
+          </h2>
+          
+          {/* Description */}
+          <p className="text-xs md:text-sm text-gray-500 mb-6">
+            Your subscription was declined!
+          </p>
+
+          {/* Button */}
+          <Link
+            href="/pricing"
+            className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors text-center"
+            style={{ backgroundColor: '#d9534f' }}
+            onMouseOver={(e) => handleMouseOver(e, '#b52d2a')}
+            onMouseOut={(e) => handleMouseOut(e, '#d9534f')}
+          >
+            Try Again
+          </Link>
+        </div>
+      )}
+    </div>
     );
   }
 
   return (
-    <div className="flex-1 ml-0 md:ml-64 p-6 md:p-10 overflow-auto">
-      <div className="max-w-2xl mx-auto">
-        {/* Success Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-8 text-center">
-            <div className="flex justify-center mb-4">
-              <div className="bg-white/20 p-4 rounded-full">
-                <CheckCircle2 className="w-12 h-12 text-white" strokeWidth={1.5} />
-              </div>
-            </div>
-            <h1 className="text-3xl font-bold text-white mb-2">
-              Thank You!
-            </h1>
-            <p className="text-white/90 text-lg">
-              Your payment was successfully processed
-            </p>
-          </div>
-
-          {/* Content */}
-          <div className="p-8 md:p-10">
-            <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">
-                We appreciate your trust in us
-              </h2>
-              <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
-                Your subscription is now active. You'll receive a confirmation email with all the details shortly.
-              </p>
+     <div className="flex-1 ml-0 p-6 md:p-10 overflow-auto flex items-center justify-center">
+      {/* Success Card */}
+      {paymentStatus === "success" && isVerified ? (
+        <div className="
+          w-[280px] h-[260px]
+          sm:w-[320px] sm:h-[300px]
+          md:w-[380px] md:h-[340px]
+          lg:w-[420px] lg:h-[360px]
+          rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
+        border bg-white backdrop-blur-md
+        ">
+          {/* Icon */}
+         <div
+  className="
+    flex items-center justify-center mb-4
+    
+  "
+>
+ <Image
+              src={Success}
+              alt="Success Icon"
+              width={40}
+              height={40}
+              className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
+            />
             </div>
 
-            {/* Next Steps */}
-            <div className="mb-10">
-              <div className="grid grid-cols-1 gap-6">
-                <div className="bg-gray-50 dark:bg-gray-700/50 p-5 rounded-xl border border-gray-200 dark:border-gray-600">
-                  <div className="flex items-center mb-3">
-                    <Heart className="w-5 h-5 mr-2 text-red-500" />
-                    <h4 className="font-medium">Start Exploring</h4>
-                  </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
-                    Your account has been upgraded with premium features. Start using them right away!
-                  </p>
-                </div>
-                
-                <div className="bg-gray-50 dark:bg-gray-700/50 p-5 rounded-xl border border-gray-200 dark:border-gray-600">
-                  <div className="flex items-center mb-3">
-                    <Mail className="w-5 h-5 mr-2 text-blue-500" />
-                    <h4 className="font-medium">Check Your Email</h4>
-                  </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
-                    We've sent a receipt and subscription details to your registered email address.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          {/* Title */}
+          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Success!</p>
+          
+          {/* Heading */}
+          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-indigo-600 mb-3">
+            Congratulations!
+          </h2>
+          
+          {/* Description */}
+          <p className="text-xs md:text-sm text-gray-500 mb-6">
+            Your subscription is now active!
+          </p>
+
+          {/* Button */}
+          <Link
+            href="/dashboard"
+            className="w-28 md:w-32 py-2 rounded-lg font-medium bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center  text-white transition-colors flex justify-center items-center text-center"
+            style={{ backgroundColor: '#003366' }}
+            onMouseOver={(e) => handleMouseOver(e, '#002b59')}
+            onMouseOut={(e) => handleMouseOut(e, '#003366')}
+          >
+            Continue
+          </Link>
         </div>
-      </div>
+      ) : (
+        /* Declined Card */
+        <div className="
+          w-[280px] h-[260px]
+          sm:w-[320px] sm:h-[300px]
+          md:w-[380px] md:h-[340px]
+          lg:w-[420px] lg:h-[360px]
+          rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
+          bg-[#FCE8E8] border border-[#F5C2C2]
+        ">
+          {/* Icon */}
+          <div
+  className="
+    flex items-center justify-center mb-4
+    
+  "
+>
+ <Image
+              src={Error}
+              alt="error Icon"
+              width={40}
+              height={40}
+              className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
+            />
+            </div>
+
+
+          {/* Title */}
+          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Declined!</p>
+          
+          {/* Heading */}
+          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-blue-900 mb-3">
+            Uh Oh!
+          </h2>
+          
+          {/* Description */}
+          <p className="text-xs md:text-sm text-gray-500 mb-6">
+            Your subscription was declined!
+          </p>
+
+          {/* Button */}
+          <Link
+            href="/pricing"
+            className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors text-center"
+            style={{ backgroundColor: '#d9534f' }}
+            onMouseOver={(e) => handleMouseOver(e, '#b52d2a')}
+            onMouseOut={(e) => handleMouseOut(e, '#d9534f')}
+          >
+            Try Again
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

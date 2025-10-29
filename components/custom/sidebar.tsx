@@ -1098,13 +1098,13 @@ export function Sidebar({
             <ClipboardList className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Plan Detail</span>
           </Link>
-          <button
+          {/* <button
             className="flex items-center w-full px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
             onClick={handleSignOut}
           >
             <LogOut className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
             <span>Sign Out</span>
-          </button>
+          </button> */}
         </nav>
 
         {/* Search Bar */}
