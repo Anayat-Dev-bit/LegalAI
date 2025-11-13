@@ -58,8 +58,10 @@ export function Main() {
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="inline-block mb-4"
-            >
+              className="inline-block mb-4" >
+                          <div className="dark:bg-[#D3D3D3] p-2 dark:rounded-lg">
+
+           
               <Image
                 src={imageUrl}
                 height={60}
@@ -67,6 +69,7 @@ export function Main() {
                 alt="legal logo"
                 className="drop-shadow-lg"
               />
+              </div>
             </motion.div>
             <h1 className="text-3x mb-4 md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 dark:from-purple-400 dark:to-blue-300 mb-2">
               {" "}

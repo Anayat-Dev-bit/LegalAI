@@ -231,7 +231,7 @@ export default function ChatPage() {
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden">
 
-      <div className="flex-1 flex flex-col ml-72">
+      <div className="flex-1 flex flex-col lg:ml-72  md:ml-72">
         {/* Header */}
         <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
           <div className="flex items-center justify-between">

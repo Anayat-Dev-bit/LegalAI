@@ -136,7 +136,7 @@ export default function ContractsDetailPage() {
         
                 // "http://192.168.18.43:8001/legal/create_contract",
 
-        "http://192.168.18.43:8002/legal/create_contract",
+        "https://backend.legalai.one/legal/create_contract",
         { contract_id: contractId },
         {
           headers: {
@@ -580,7 +580,7 @@ const handleSaveEdit = async () => {
                     const response = await axios.post(
                                       // "http://192.168.18.43:8001/legal/create_contract",
 
-                      "http://192.168.18.43:8002/legal/create_contract",
+                      "wss://backend.legalai.one/legal/create_contract",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {

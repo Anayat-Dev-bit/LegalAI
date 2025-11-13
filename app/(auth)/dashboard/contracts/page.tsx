@@ -211,9 +211,9 @@ export default function ContractsPage() {
                           </div>
                         </div>
                         <div className="flex items-center space-x-3">
-                          <span className="text-xs font-medium px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full">
+                          {/* <span className="text-xs font-medium px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full">
                             ID: {contract.id}
-                          </span>
+                          </span> */}
                           <FiArrowUpRight className="text-gray-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors" />
                         </div>
                       </div>
