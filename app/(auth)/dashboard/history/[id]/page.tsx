@@ -158,7 +158,7 @@ export default function ChatPage() {
       ws.onopen = () => {
         const payload = {
           input_query: input.trim(),
-          ...(chatData?.id && { id: chatData.id }), // Use chat ID instead of message ID
+          ...(chatData?.id && { id: chatData.id }),
         };
         
         console.log("[WebSocket] Connection opened. Sending payload:", payload);
