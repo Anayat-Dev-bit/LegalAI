@@ -8,6 +8,7 @@ import axios from "axios";
 
 import { AuthForm } from "@/components/custom/auth-form";
 import { SubmitButton } from "@/components/custom/submit-button";
+// import errorMap from "zod/locales/en.js";
 
 export default function Page() {
   const router = useRouter();
@@ -25,44 +26,50 @@ export default function Page() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    console.log("Submit function triggered"); 
+    console.log("Submit function triggered");
     const { username, email, password, confirmPassword } = formData;
-  
+
     if (password !== confirmPassword) {
       toast.error("Password and Confirm Password must match!");
       return;
     }
-  
+
     setLoading(true);
-  
+
     try {
       console.log("Sending API request...");
-      const response = await axios.post(     
-         `${process.env.NEXT_PUBLIC_API_URL}/auth/api/signup`
-        , {
-        username,
-        email,
-        password,
-      });
-  
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/auth/api/signup`,
+        {
+          username,
+          email,
+          password,
+        }
+      );
+
       console.log("API Response:", response);
-  
+
       // Handle success based on API response
       if (response.status === 200 || response.status === 201) {
         toast.success(response.data.message || "Account created successfully!");
         router.push("/login");
       } else {
-        toast.error(response.data.message || "Failed to create an account. Please try again.");
+        toast.error(
+          response.data.message ||
+            "Failed to create an account. Please try again."
+        );
       }
     } catch (error: any) {
       console.error("Error details:", error);
-  
+      console.log(error);
+
       if (error.response) {
         // Show error message from API
-        toast.error(error.response.data.message || "Failed to sign up. Please try again.");
+        toast.error(
+          error.response.data.message || "Failed to sign up. Please try again."
+        );
       } else if (error.request) {
         toast.error("No response received. Check your network or API server.");
       } else {
@@ -72,8 +79,7 @@ export default function Page() {
       setLoading(false);
     }
   };
-  
-  
+
   return (
     <div className="flex h-screen w-screen items-center justify-center bg-background">
       <div className="w-full max-w-md overflow-hidden rounded-2xl gap-12 flex flex-col">
@@ -83,7 +89,10 @@ export default function Page() {
             Create an account with your email and password
           </p>
         </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-4 sm:px-16">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4 px-4 sm:px-16"
+        >
           <input
             type="text"
             name="username"
@@ -120,9 +129,7 @@ export default function Page() {
             className="w-full p-2 border rounded-md"
             required
           />
-          <SubmitButton >
-            {loading ? "Signing up..." : "Sign Up"}
-          </SubmitButton>
+          <SubmitButton>{loading ? "Signing up..." : "Sign Up"}</SubmitButton>
           <p className="text-center text-sm text-gray-600 mt-4 dark:text-zinc-400">
             {"Already have an account? "}
             <Link
@@ -138,7 +145,3 @@ export default function Page() {
     </div>
   );
 }
-
-
-
-

@@ -42,7 +42,6 @@ export function Main() {
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex-col overflow-hidden">
       <div className="flex flex-1 h-[calc(100vh-64px)]  mt-14">
         {" "}
-        <Sidebar />
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -61,17 +60,19 @@ export function Main() {
               whileTap={{ scale: 0.95 }}
               className="inline-block mb-4"
             >
-              <Image
-                src={imageUrl}
-                height={60}
-                width={60}
-                alt="legal logo"
-                className="drop-shadow-lg"
-              />
+              <div className="dark:bg-[#D3D3D3] p-2 dark:rounded-lg">
+                <Image
+                  src={imageUrl}
+                  height={60}
+                  width={60}
+                  alt="legal logo"
+                  className="drop-shadow-lg"
+                />
+              </div>
             </motion.div>
             <h1 className="text-3x mb-4 md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 dark:from-purple-400 dark:to-blue-300 mb-2">
               {" "}
-              Welcome to Legal AI
+              Welcome to LegalAI
             </h1>
             <p className="text-lg  mb-4 text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
               Your AI-powered legal assistant for smarter, faster legal
@@ -86,13 +87,13 @@ export function Main() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <Link href="/legalchat">
+            <Link href="/dashboard/legalchat">
               <Button className="px-8 py-6 text-lg font-semibold rounded-xl bg-gradient-to-r from-purple-600 to-blue-500 hover:from-purple-700 hover:to-blue-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2">
                 <FaRocket className="text-lg" />
-                Legal AI Chat
+                LegalAI Chat
               </Button>
             </Link>
-            <Link href="/generatedocuments">
+            <Link href="/dashboard/generatedocuments">
               <Button className="px-8 py-6 text-lg font-semibold rounded-xl bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2">
                 <FaFileContract className="text-lg" />
                 Generate Documents

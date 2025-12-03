@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -39,20 +37,20 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   const [isloading, setisLoading] = useState(false);
   const [contractId, setContractId] = useState<number | null>(null);
   const [isFirstResult, setIsFirstResult] = useState(true);
-  const messagesEndRef = useRef<HTMLDivElement>(null); 
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
   const [isDraftEnabled, setIsDraftEnabled] = useState(true);
   const [legalInputQuery, setLegalInputQuery] = useState<string | null>(null);
-
+  console.log(contractId);
   useEffect(() => {
     const savedQuery = localStorage.getItem("legal_input_query");
     if (savedQuery) {
       setLegalInputQuery(savedQuery);
     }
   }, []);
-  
+
   useEffect(() => {
     const draftParam = searchParams.get("draft");
     setIsDraftEnabled(draftParam !== "disable");
@@ -64,29 +62,40 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
     const newUrl = `${pathname}?draft=${newState}`;
     window.history.pushState({}, "", newUrl);
   };
-  
   useEffect(() => {
     const token = localStorage.getItem("token");
-    let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
-  
+    let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
+
+    // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
     const ws = new WebSocket(wsUrl);
-  
     ws.onopen = () => {
-      setLoading(true);
-      const messageToSend = JSON.stringify({ input_query: inputQuery });
-      ws.send(messageToSend);
+      console.log("WebSocket connected");
+      setWebSocket(ws);
+
+      // send initial query if exists
+      if (inputQuery) {
+        ws.send(JSON.stringify({ input_query: inputQuery }));
+      }
     };
-  
+    // ws.onopen = () => {
+    //   setLoading(true);
+    //   const messageToSend = JSON.stringify({ input_query: inputQuery });
+    //   ws.send(messageToSend);
+    // };
+
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
-  
+
       if (data.question_id && data.question) {
         setLoading(false);
         setMessages((prev) => [
           ...prev,
           { id: data.question_id, type: "question", text: data.question },
         ]);
-      } else if (data.result === "All questions answered." && data.contract_id) {
+      } else if (
+        data.result === "All questions answered." &&
+        data.contract_id
+      ) {
         setContractId(data.contract_id);
         setMessages((prev) => [
           ...prev,
@@ -115,22 +124,88 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         }
       }
     };
-  
+
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
     };
-  
+
     ws.onclose = () => {
       console.log("WebSocket closed");
     };
-  
+
     setWebSocket(ws);
-  
+
     return () => {
       ws.close();
     };
-  }, [inputQuery, isDraftEnabled]);
- 
+  }, []);
+  // useEffect(() => {
+  //   const token = localStorage.getItem("token");
+  //       let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
+
+  //       // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
+  //   const ws = new WebSocket(wsUrl);
+
+  //   ws.onopen = () => {
+  //     setLoading(true);
+  //     const messageToSend = JSON.stringify({ input_query: inputQuery });
+  //     ws.send(messageToSend);
+  //   };
+
+  //   ws.onmessage = (event) => {
+  //     const data = JSON.parse(event.data);
+
+  //     if (data.question_id && data.question) {
+  //       setLoading(false);
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         { id: data.question_id, type: "question", text: data.question },
+  //       ]);
+  //     } else if (data.result === "All questions answered." && data.contract_id) {
+  //       setContractId(data.contract_id);
+  //       setMessages((prev) => [
+  //         ...prev,
+  //         {
+  //           id: Date.now(),
+  //           type: "answer",
+  //           text: "Your questions are answered. Download the contract below.",
+  //         },
+  //       ]);
+  //       setIsContractReady(true);
+  //     } else if (data.result) {
+  //       if (!["Authenticated", "All questions saved."].includes(data.result)) {
+  //         setLoading(false);
+  //       }
+  //       if (isFirstResult) {
+  //         setIsFirstResult(false);
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), type: "question", text: data.result },
+  //         ]);
+  //       } else {
+  //         setMessages((prev) => [
+  //           ...prev,
+  //           { id: Date.now(), type: "question", text: data.result },
+  //         ]);
+  //       }
+  //     }
+  //   };
+
+  //   ws.onerror = (error) => {
+  //     console.error("WebSocket error:", error);
+  //   };
+
+  //   ws.onclose = () => {
+  //     console.log("WebSocket closed");
+  //   };
+
+  //   setWebSocket(ws);
+
+  //   return () => {
+  //     ws.close();
+  //   };
+  // }, [inputQuery, isDraftEnabled]);
+
   const submitFollowUp = () => {
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
       toast.error("WebSocket is not connected!");
@@ -160,15 +235,18 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
       setInput("");
     }
   };
-  
+
   const handleDownloadContract = async (e: React.MouseEvent) => {
     e.preventDefault();
     setisLoading(true);
     const token = localStorage.getItem("token");
+    console.log("Contract ID being sent:", contractId);
 
     try {
       const response = await axios.post(
-        "http://192.168.18.43:8000/legal/create_contract",
+        // "http://192.168.18.43:8001/legal/create_contract",
+
+        "https://backend.legalai.one/legal/create_contract",
         { contract_id: contractId },
         {
           headers: {
@@ -177,6 +255,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           },
         }
       );
+      console.log("Contract response:", response);
 
       if (response.status === 200 && response.data.result) {
         const { pdf_file } = response.data.result;
@@ -186,10 +265,11 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           link.download = pdf_file.split("/").pop()!;
           link.click();
         }
-        toast.success("Contract downloaded successfully!");
+        toast.success(response.data.message);
+
         setShowConfirmationModal(true);
       } else {
-        toast.error("Failed to generate contract.");
+        toast.error(response.data.message);
       }
     } catch (error) {
       console.error("Error downloading contract:", error);
@@ -209,11 +289,10 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden">
       <div className="flex-1 flex flex-col ">
-      <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
+        <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
           <div className="flex items-center justify-between ">
-            <div className="flex items-center justify-between ml-8" >
-            <h1 className="text-xl font-bold">{legalInputQuery}</h1>
-          
+            <div className="flex items-center justify-between ml-8">
+              <h1 className="text-xl font-bold">{legalInputQuery}</h1>
             </div>
           </div>
         </div>
@@ -232,14 +311,17 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                 <div
                   key={index}
                   className={`flex items-start gap-4 ${
-                    msg.type === "answer" && msg.user ? "justify-end" : "justify-start"
+                    msg.type === "answer" && msg.user
+                      ? "justify-end"
+                      : "justify-start"
                   }`}
                 >
                   {msg.type === "question" ? (
                     <>
                       <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-purple-200 dark:border-purple-300">
                         <Image
-    src={imageUrl}                          width={18}
+                          src={imageUrl}
+                          width={18}
                           height={18}
                           alt="LegalAI"
                         />
@@ -267,17 +349,18 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                         <p className="text-gray-800 dark:text-white">
                           {msg.text}
                         </p>
-                        {msg.text.includes("Download the contract below") && isContractReady && (
-                          <Button
-                            className="mt-2 text-white"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setShowModal(true);
-                            }}
-                          >
-                            Download Contract
-                          </Button>
-                        )}
+                        {msg.text.includes("Download the contract below") &&
+                          isContractReady && (
+                            <Button
+                              className="mt-2 text-white"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setShowModal(true);
+                              }}
+                            >
+                              Download Contract
+                            </Button>
+                          )}
                       </div>
                     </>
                   )}
@@ -287,17 +370,22 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
             {loading && (
               <div className="flex items-start gap-4">
                 <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-purple-200 dark:border-purple-300">
-                  <Image
-    src={imageUrl}                    width={18}
-                    height={18}
-                    alt="LegalAI"
-                  />
+                  <Image src={imageUrl} width={18} height={18} alt="LegalAI" />
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
                   <div className="flex space-x-2">
-                    <div className="w-2 h-2 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                    <div className="w-2 h-2 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                    <div className="w-2 h-2 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                    <div
+                      className="w-2 h-2 rounded-full bg-purple-600 animate-bounce"
+                      style={{ animationDelay: "0ms" }}
+                    ></div>
+                    <div
+                      className="w-2 h-2 rounded-full bg-purple-600 animate-bounce"
+                      style={{ animationDelay: "150ms" }}
+                    ></div>
+                    <div
+                      className="w-2 h-2 rounded-full bg-purple-600 animate-bounce"
+                      style={{ animationDelay: "300ms" }}
+                    ></div>
                   </div>
                 </div>
               </div>
@@ -308,9 +396,9 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         </div>
 
         {/* Input area */}
-        <div className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 py-5 px-8"> 
-        <div className="max-w-3xl mx-auto relative">
-        <textarea
+        <div className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 py-5 px-8">
+          <div className="max-w-3xl mx-auto relative">
+            <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(event) => {
@@ -323,8 +411,8 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
               className="w-full p-4 pr-12 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 resize-none"
               rows={1}
               style={{
-                minHeight: "80px",  // Increased from 44px
-                maxHeight: "250px",  // Increased from 150px
+                minHeight: "80px", // Increased from 44px
+                maxHeight: "250px", // Increased from 150px
               }}
               disabled={isContractReady}
             />
@@ -351,13 +439,19 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
       {showModal && (
         <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
           <div className="p-6 w-[300px] md:w-[400px] lg:w-[400px]">
-            <h2 className="text-2xl font-bold mb-6 text-center">Download Contract</h2>
+            <h2 className="text-2xl font-bold mb-6 text-center text-black">
+              Download Contract
+            </h2>
             <div className="flex justify-center space-x-4">
               <Button
                 onClick={(e) => handleDownloadContract(e)}
                 className="text-white px-6 py-3 text-lg font-semibold rounded-lg transition"
               >
-                {isloading ? <Loader size="small" className="text-white fill-white" /> : "Confirm Download"}
+                {isloading ? (
+                  <Loader size="small" className="text-white fill-white" />
+                ) : (
+                  "Confirm Download"
+                )}
               </Button>
               <Button
                 onClick={() => setShowModal(false)}
@@ -376,7 +470,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
           onClose={() => setShowConfirmationModal(false)}
         >
           <div className="p-6 flex flex-col items-center">
-            <h2 className="text-xl font-bold mb-6 text-center">
+            <h2 className="text-xl text-black font-bold mb-6 text-center">
               Do you wish to share this contract with another party?
             </h2>
             <div className="flex gap-6 justify-center">
@@ -403,7 +497,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
       {contractToSend && (
         <Modal isOpen={contractToSend} onClose={() => setContractToSend(false)}>
           <div className="p-6 flex flex-col items-center">
-            <h2 className="text-xl font-bold mb-6 text-center">
+            <h2 className="text-xl  text-black font-bold mb-6 text-center">
               Please enter the recipient's email address
             </h2>
             <Textarea
@@ -431,7 +525,9 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                   const token = localStorage.getItem("token");
                   try {
                     const response = await axios.post(
-                      "http://192.168.18.43:8000/legal/create_contract",
+                      // "http://192.168.18.43:8001/legal/create_contract",
+
+                      "hhttps://backend.legalai.one/legal/create_contract",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {
@@ -440,6 +536,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                         },
                       }
                     );
+                    console.log(response);
                     if (response.data.status === 200) {
                       toast.success("Contract sent successfully!");
                       setContractToSend(false);
@@ -455,7 +552,11 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                 }}
                 className="text-white px-6 py-3 text-lg rounded-lg"
               >
-                {isloading ? <Loader size="small" className="text-white fill-white" /> : "Submit"}
+                {isloading ? (
+                  <Loader size="small" className="text-white fill-white" />
+                ) : (
+                  "Submit"
+                )}
               </Button>
               <Button
                 onClick={() => setContractToSend(false)}

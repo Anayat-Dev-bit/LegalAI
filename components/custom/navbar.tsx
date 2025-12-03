@@ -33,7 +33,7 @@ export const Navbar = async () => {
               <SlashIcon size={16} />
             </div>
             <div className="text-sm dark:text-zinc-300 truncate w-28 md:w-fit">
-             Legal Ai Chatbot
+              LegalAi Chatbot
             </div>
           </div>
         </div>
@@ -74,7 +74,11 @@ export const Navbar = async () => {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <Button className="py-1.5 px-2 h-fit font-normal text-white" asChild  style={{backgroundColor:"#6f00ff"}}>
+          <Button
+            className="py-1.5 px-2 h-fit font-normal text-white"
+            asChild
+            style={{ backgroundColor: "#6f00ff" }}
+          >
             <Link href="/login">Login</Link>
           </Button>
         )}

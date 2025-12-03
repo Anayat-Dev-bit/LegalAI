@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import axios from "axios";
+import Cookies from "js-cookie";
 
 import { AuthForm } from "@/components/custom/auth-form";
 import { SubmitButton } from "@/components/custom/submit-button";
@@ -21,23 +22,46 @@ export default function Page() {
 
     setEmail(email);
     setLoading(true);
- 
+
     try {
       const url = `${process.env.REACT_APP_API_URL}/auth/api/login`;
       console.log("Login API URL:", url);
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/api/login`, {
-        email,
-        password,
-      });
-console.log(response,"login")
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/auth/api/login`,
+        {
+          email,
+          password,
+        }
+      );
+      console.log(response, "login");
       if (response.data.status === 200) {
         const accessToken = response.data.result.token.access;
+        const username = response.data.result.username;
+        const email = response.data.result.email;
+
         localStorage.setItem("token", accessToken);
+        localStorage.setItem("username", username);
+        localStorage.setItem("email", email);
+
+        Cookies.set("email", email, {
+          expires: 7,
+          // domain: "localhost",
+          sameSite: "Lax",
+        });
+        Cookies.set("token", accessToken, {
+          expires: 7,
+          // domain: "localhost",
+          sameSite: "Lax",
+        });
+        Cookies.set("username", username, {
+          expires: 7,
+          // domain: "localhost",
+          sameSite: "Lax",
+        });
         toast.success("Login successful!");
         // router.refresh();
-        router.push("/"); 
-      } 
-      else  {
+        router.push("/");
+      } else {
         toast.error(response.data.message);
       }
     } catch (error: any) {
@@ -61,7 +85,8 @@ console.log(response,"login")
           </p>
         </div>
         <AuthForm action={handleSubmit} defaultEmail={email}>
-        <SubmitButton>Sign in</SubmitButton>          <p className="text-center text-sm text-gray-600 mt-4 dark:text-zinc-400">
+          <SubmitButton>Sign in</SubmitButton>{" "}
+          <p className="text-center text-sm text-gray-600 mt-4 dark:text-zinc-400">
             {"Don't have an account? "}
             <Link
               href="/register"
@@ -76,8 +101,3 @@ console.log(response,"login")
     </div>
   );
 }
-
-
-
-
-
