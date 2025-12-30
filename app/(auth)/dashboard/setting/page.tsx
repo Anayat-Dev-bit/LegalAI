@@ -1,10 +1,9 @@
-
 "use client";
 
 import { Sidebar } from "@/components/custom/sidebar";
 import { Eye, EyeOff, Lock, LogOut, Settings, Shield } from "lucide-react";
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -18,9 +17,11 @@ export default function SettingsPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/login');
-    toast.success("You've been signed out successfully");
+    localStorage.removeItem("token");
+    router.push("/login");
+    toast.success("You've been signed out successfully", {
+      position: "top-right",
+    });
   };
 
   const handleChangePassword = async (formData: FormData) => {
@@ -29,7 +30,7 @@ export default function SettingsPage() {
     const confirm_password = formData.get("confirmPassword") as string;
 
     if (new_password !== confirm_password) {
-      toast.error("Passwords don't match");
+      toast.error("Passwords don't match", { position: "top-right" });
       return;
     }
 
@@ -39,31 +40,43 @@ export default function SettingsPage() {
       const url = `${process.env.NEXT_PUBLIC_API_URL}/auth/api/change_password_inside_dashboard`;
       console.log("Change Password API URL:", url);
 
-      const response = await axios.post(url, {
-        current_password,
-        new_password
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+      const response = await axios.post(
+        url,
+        {
+          current_password,
+          new_password,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         }
-      });
+      );
 
       console.log(response, "password change");
 
       if (response.data.status === 200) {
-        toast.success('Password changed successfully!');
+        toast.success("Password changed successfully!", {
+          position: "top-right",
+        });
         router.refresh();
       } else {
-        toast.error(response.data.message || 'Failed to change password');
+        toast.error(response.data.message || "Failed to change password", {
+          position: "top-right",
+        });
       }
     } catch (error: any) {
       if (error.response?.status === 401) {
-        toast.error("Current password is incorrect");
+        toast.error("Current password is incorrect", { position: "top-right" });
       } else if (error.response.data.status === 400) {
-        toast.error(error.response.data.message || "Invalid password format");
+        toast.error(error.response.data.message || "Invalid password format", {
+          position: "top-right",
+        });
       } else {
-        toast.error("Failed to change password. Please try again.");
+        toast.error("Failed to change password. Please try again.", {
+          position: "top-right",
+        });
       }
       console.error("Password change error:", error);
     } finally {
@@ -73,8 +86,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
-      
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
@@ -82,7 +94,7 @@ export default function SettingsPage() {
       >
         <div className="max-w-4xl mx-auto">
           {/* Header */}
-          <motion.div 
+          <motion.div
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.2 }}
@@ -97,7 +109,7 @@ export default function SettingsPage() {
           </motion.div>
 
           {/* Password Reset Card */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
@@ -107,9 +119,11 @@ export default function SettingsPage() {
             <div className="relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
               <div className="bg-gradient-to-r from-purple-600 to-blue-500 p-6 flex items-center">
                 <Lock className="w-6 h-6 text-white mr-3" />
-                <h2 className="text-xl font-semibold text-white">Change Password</h2>
+                <h2 className="text-xl font-semibold text-white">
+                  Change Password
+                </h2>
               </div>
-              
+
               <div className="p-6 md:p-8">
                 <form action={handleChangePassword}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -117,7 +131,10 @@ export default function SettingsPage() {
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
                     >
-                      <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label
+                        htmlFor="currentPassword"
+                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                      >
                         Current Password
                       </label>
                       <div className="relative">
@@ -131,9 +148,15 @@ export default function SettingsPage() {
                         <button
                           type="button"
                           className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-                          onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                          onClick={() =>
+                            setShowCurrentPassword(!showCurrentPassword)
+                          }
                         >
-                          {showCurrentPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                          {showCurrentPassword ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
                         </button>
                       </div>
                     </motion.div>
@@ -141,7 +164,10 @@ export default function SettingsPage() {
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
                     >
-                      <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label
+                        htmlFor="newPassword"
+                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                      >
                         New Password
                       </label>
                       <div className="relative">
@@ -158,18 +184,25 @@ export default function SettingsPage() {
                           className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
                           onClick={() => setShowNewPassword(!showNewPassword)}
                         >
-                          {showNewPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                          {showNewPassword ? (
+                            <EyeOff className="h-5 w-5" />
+                          ) : (
+                            <Eye className="h-5 w-5" />
+                          )}
                         </button>
                       </div>
                     </motion.div>
                   </div>
-                  
+
                   <motion.div
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
                     className="mb-8"
                   >
-                    <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label
+                      htmlFor="confirmPassword"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    >
                       Confirm New Password
                     </label>
                     <div className="relative">
@@ -184,13 +217,19 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
                       >
-                        {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-5 w-5" />
+                        ) : (
+                          <Eye className="h-5 w-5" />
+                        )}
                       </button>
                     </div>
                   </motion.div>
-                  
+
                   <motion.button
                     type="submit"
                     disabled={isLoading}
@@ -200,13 +239,31 @@ export default function SettingsPage() {
                   >
                     {isLoading ? (
                       <>
-                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        <svg
+                          className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
                         </svg>
                         Updating...
                       </>
-                    ) : 'Update Password'}
+                    ) : (
+                      "Update Password"
+                    )}
                   </motion.button>
                 </form>
               </div>
@@ -214,10 +271,8 @@ export default function SettingsPage() {
           </motion.div>
 
           {/* Logout Card */}
-       
 
           {/* Account Security Tips */}
-       
 
           {/* Premium Feature Suggestion */}
           {/* <motion.div

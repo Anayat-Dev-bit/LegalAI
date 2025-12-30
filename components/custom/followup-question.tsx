@@ -2,31 +2,64 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import { ArrowUpIcon } from "./icons";
 import Loader from "../ui/loader";
 import axios from "axios";
 import { Modal } from "../ui/modal";
-import { useSearchParams, usePathname, useRouter } from "next/navigation";
-import imageUrl from "../../public/images/legal-icon .png";
-
+import { useSearchParams, usePathname } from "next/navigation";
 import Image from "next/image";
+import { Download, Link } from "lucide-react";
+import ReferencesSidebar from "./ReferenceSidebar";
+import CustomizeContractModal from "./ContractModal";
+import { useSidebar } from "@/app/(auth)/dashboard/context/SidebarContext";
+import { downloadContractHelper } from "@/app/(auth)/dashboard/helpers/contractDownload";
+import { ContractCustomizationPayload } from "./ContractModal";
+import { ReferenceItem } from "./ReferenceSidebar";
 
 interface FollowUpQuestionProps {
   inputQuery: string;
+}
+
+interface WebSocketMessage {
+  result?: string;
+  question_id?: number;
+  question?: string;
+  contract_id?: number;
+  section_start?: boolean;
+  section_name?: string;
+  progress?: string;
+  hint?: string;
+  expected_type?: string;
+  status?: string;
+  message?: string;
+}
+type MessageType = "question" | "answer" | "section" | "error";
+
+interface ChatMessage {
+  id: number;
+  type: MessageType;
+  text: string;
+  user?: boolean;
+  sectionName?: string;
+  progress?: string;
+  hint?: string;
 }
 
 export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   const [messages, setMessages] = useState<
     Array<{
       id: number;
-      type: "question" | "answer";
+      type: "question" | "answer" | "section" | "progress" | "hint" | "error";
       text: string;
       user?: boolean;
+      sectionName?: string;
+      progress?: string;
+      hint?: string;
     }>
   >([]);
-  const [websocket, setWebSocket] = useState<WebSocket | null>(null);
   const [isContractReady, setIsContractReady] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
@@ -37,13 +70,24 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
   const [isloading, setisLoading] = useState(false);
   const [contractId, setContractId] = useState<number | null>(null);
   const [isFirstResult, setIsFirstResult] = useState(true);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [totalSteps, setTotalSteps] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const router = useRouter();
   const [isDraftEnabled, setIsDraftEnabled] = useState(true);
   const [legalInputQuery, setLegalInputQuery] = useState<string | null>(null);
-  console.log(contractId);
+  const { isOpen } = useSidebar();
+  const [showReferences, setShowReferences] = useState(false);
+  const [showCustomizeModal, setShowCustomizeModal] = useState(false);
+  const router = useRouter();
+  const [cachedReferences, setCachedReferences] = useState<
+    Record<number, ReferenceItem[]>
+  >({});
+
+  // WebSocket reference
+  const ws = useRef<WebSocket | null>(null);
+  // Load saved query
   useEffect(() => {
     const savedQuery = localStorage.getItem("legal_input_query");
     if (savedQuery) {
@@ -51,6 +95,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
     }
   }, []);
 
+  // Draft param
   useEffect(() => {
     const draftParam = searchParams.get("draft");
     setIsDraftEnabled(draftParam !== "disable");
@@ -62,237 +107,316 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
     const newUrl = `${pathname}?draft=${newState}`;
     window.history.pushState({}, "", newUrl);
   };
-  useEffect(() => {
+
+  // WebSocket connection
+
+  /* ============================
+      ✅ WEBSOCKET CONTROLLERS
+     ============================ */
+
+  const openWebSocket = () => {
+    if (ws.current && ws.current.readyState === WebSocket.OPEN) return;
+
     const token = localStorage.getItem("token");
-    let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
+    const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat_v2_with_improvements/${token}`;
 
-    // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
-    const ws = new WebSocket(wsUrl);
-    ws.onopen = () => {
-      console.log("WebSocket connected");
-      setWebSocket(ws);
+    ws.current = new WebSocket(wsUrl);
 
-      // send initial query if exists
+    ws.current.onopen = () => {
+      console.log("✅ WebSocket connected");
       if (inputQuery) {
-        ws.send(JSON.stringify({ input_query: inputQuery }));
-      }
-    };
-    // ws.onopen = () => {
-    //   setLoading(true);
-    //   const messageToSend = JSON.stringify({ input_query: inputQuery });
-    //   ws.send(messageToSend);
-    // };
-
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-
-      if (data.question_id && data.question) {
-        setLoading(false);
-        setMessages((prev) => [
-          ...prev,
-          { id: data.question_id, type: "question", text: data.question },
-        ]);
-      } else if (
-        data.result === "All questions answered." &&
-        data.contract_id
-      ) {
-        setContractId(data.contract_id);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now(),
-            type: "answer",
-            text: "Your questions are answered. Download the contract below.",
-          },
-        ]);
-        setIsContractReady(true);
-      } else if (data.result) {
-        if (!["Authenticated", "All questions saved."].includes(data.result)) {
-          setLoading(false);
-        }
-        if (isFirstResult) {
-          setIsFirstResult(false);
-          setMessages((prev) => [
-            ...prev,
-            { id: Date.now(), type: "question", text: data.result },
-          ]);
-        } else {
-          setMessages((prev) => [
-            ...prev,
-            { id: Date.now(), type: "question", text: data.result },
-          ]);
-        }
+        ws.current?.send(JSON.stringify({ input_query: inputQuery }));
       }
     };
 
-    ws.onerror = (error) => {
-      console.error("WebSocket error:", error);
+    ws.current.onmessage = (event) => {
+      const data: WebSocketMessage = JSON.parse(event.data);
+      console.group("📩 WS MESSAGE");
+      console.log("Raw:", data);
+      console.log("Current contractId:", contractId);
+      console.log("Messages length:", messages.length);
+      console.groupEnd();
+      processWebSocketMessage(data);
     };
 
-    ws.onclose = () => {
-      console.log("WebSocket closed");
+    ws.current.onerror = (err) => {
+      console.error("❌ WebSocket error", err);
     };
 
-    setWebSocket(ws);
+    ws.current.onclose = () => {
+      console.log("🔌 WebSocket closed");
+    };
+  };
+
+  const closeWebSocket = () => {
+    if (ws.current) {
+      ws.current.close();
+      ws.current = null;
+    }
+  };
+
+  useEffect(() => {
+    console.log(" contractId updated:", contractId);
+  }, [contractId]);
+
+  /* ============================
+      ✅ WEBSOCKET LIFECYCLE
+     ============================ */
+
+  useEffect(() => {
+    if (!isContractReady) {
+      openWebSocket();
+    } else {
+      closeWebSocket();
+    }
 
     return () => {
-      ws.close();
+      closeWebSocket();
     };
-  }, []);
-  // useEffect(() => {
-  //   const token = localStorage.getItem("token");
-  //       let wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat/${token}`;
+  }, [isContractReady, inputQuery]);
 
-  //       // let wsUrl = `ws://192.168.18.43:8002/ws/legal_contract_chat/${token}`;
-  //   const ws = new WebSocket(wsUrl);
+  // WebSocket message processor
 
-  //   ws.onopen = () => {
-  //     setLoading(true);
-  //     const messageToSend = JSON.stringify({ input_query: inputQuery });
-  //     ws.send(messageToSend);
-  //   };
+  const processWebSocketMessage = (data: WebSocketMessage) => {
+    if (data.contract_id && contractId === null) {
+      setContractId(data.contract_id);
+    }
 
-  //   ws.onmessage = (event) => {
-  //     const data = JSON.parse(event.data);
+    if (data.result === "Questions grouped by section and saved.") return;
 
-  //     if (data.question_id && data.question) {
-  //       setLoading(false);
-  //       setMessages((prev) => [
-  //         ...prev,
-  //         { id: data.question_id, type: "question", text: data.question },
-  //       ]);
-  //     } else if (data.result === "All questions answered." && data.contract_id) {
-  //       setContractId(data.contract_id);
-  //       setMessages((prev) => [
-  //         ...prev,
-  //         {
-  //           id: Date.now(),
-  //           type: "answer",
-  //           text: "Your questions are answered. Download the contract below.",
-  //         },
-  //       ]);
-  //       setIsContractReady(true);
-  //     } else if (data.result) {
-  //       if (!["Authenticated", "All questions saved."].includes(data.result)) {
-  //         setLoading(false);
-  //       }
-  //       if (isFirstResult) {
-  //         setIsFirstResult(false);
-  //         setMessages((prev) => [
-  //           ...prev,
-  //           { id: Date.now(), type: "question", text: data.result },
-  //         ]);
-  //       } else {
-  //         setMessages((prev) => [
-  //           ...prev,
-  //           { id: Date.now(), type: "question", text: data.result },
-  //         ]);
-  //       }
-  //     }
-  //   };
+    // 🔹 SECTION START
+    if (data.section_start && data.section_name && data.progress) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: "section",
+          text: data.section_name ?? "",
+          sectionName: data.section_name,
+          progress: data.progress,
+        },
+      ]);
 
-  //   ws.onerror = (error) => {
-  //     console.error("WebSocket error:", error);
-  //   };
-
-  //   ws.onclose = () => {
-  //     console.log("WebSocket closed");
-  //   };
-
-  //   setWebSocket(ws);
-
-  //   return () => {
-  //     ws.close();
-  //   };
-  // }, [inputQuery, isDraftEnabled]);
-
-  const submitFollowUp = () => {
-    if (!websocket || websocket.readyState !== WebSocket.OPEN) {
-      toast.error("WebSocket is not connected!");
+      const match = data.progress.match(/Step (\d+) of (\d+)/);
+      if (match) {
+        setCurrentStep(Number(match[1]));
+        setTotalSteps(Number(match[2]));
+      }
       return;
     }
 
-    const lastQuestion = messages[messages.length - 1];
-    if (lastQuestion && lastQuestion.type === "question") {
-      const payload = { question_id: lastQuestion.id, answer: input.trim() };
-      websocket.send(JSON.stringify(payload));
-
+    // 🔹 QUESTION
+    if (data.question_id && data.question) {
+      console.log("❓ NEW QUESTION", {
+        question_id: data.question_id,
+        question: data.question,
+        section: data.section_name,
+      });
+      setLoading(false);
       setMessages((prev) => [
         ...prev,
-        { id: Date.now(), type: "answer", text: input.trim(), user: true },
-      ]);
-
-      setInput("");
-    } else {
-      const payload = { input_query: input.trim() };
-      websocket.send(JSON.stringify(payload));
-
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now(), type: "answer", text: input.trim(), user: true },
-      ]);
-
-      setInput("");
-    }
-  };
-
-  const handleDownloadContract = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    setisLoading(true);
-    const token = localStorage.getItem("token");
-    console.log("Contract ID being sent:", contractId);
-
-    try {
-      const response = await axios.post(
-        // "http://192.168.18.43:8001/legal/create_contract",
-
-        "https://backend.legalai.one/legal/create_contract",
-        { contract_id: contractId },
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-      console.log("Contract response:", response);
+          id: data.question_id ?? Date.now(),
+          type: "question",
+          text: data.question ?? "",
+          sectionName: data.section_name,
+          hint: data.hint,
+        },
+      ]);
+      return;
+    }
 
-      if (response.status === 200 && response.data.result) {
-        const { pdf_file } = response.data.result;
-        if (pdf_file) {
-          const link = document.createElement("a");
-          link.href = pdf_file;
-          link.download = pdf_file.split("/").pop()!;
-          link.click();
-        }
-        toast.success(response.data.message);
+    // 🔹 ERROR
+    if (data.status === "error" && data.message) {
+      console.warn("🚨 VALIDATION ERROR FROM BACKEND", {
+        message: data.message,
+        lastMessages: messages.slice(-3),
+      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: "error",
+          text: data.message ?? "Something went wrong",
+        },
+      ]);
+      return;
+    }
 
-        setShowConfirmationModal(true);
-      } else {
-        toast.error(response.data.message);
-      }
-    } catch (error) {
-      console.error("Error downloading contract:", error);
-      toast.error("An error occurred while downloading the contract.");
-    } finally {
-      setShowModal(false);
-      setisLoading(false);
+    // 🔹 ALL QUESTIONS ANSWERED
+    if (data.result === "All questions answered.") {
+      setIsContractReady(true);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: "answer",
+          text: "Your questions are answered. Now you can download the contract.",
+        },
+      ]);
+
+      closeWebSocket();
+      return;
+    }
+
+    // 🔹 GENERAL RESULT
+    if (
+      data.result &&
+      !["Authenticated", "All questions saved."].includes(data.result)
+    ) {
+      setLoading(false);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: "question",
+          text: data.result ?? "",
+        },
+      ]);
+
+      if (isFirstResult) setIsFirstResult(false);
     }
   };
 
+  // Auto-scroll
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
 
+  /* ============================
+      📤 SUBMIT ANSWER
+     ============================ */
+
+  const submitFollowUp = () => {
+    if (isContractReady || !input.trim()) return;
+
+    const lastQuestion = [...messages]
+      .reverse()
+      .find((m) => m.type === "question");
+    // const lastQuestion = messages[messages.length - 1];
+
+    console.log("📤 SUBMIT ANSWER");
+    console.log("Last Question Used:", lastQuestion);
+    console.log("Answer:", input.trim());
+
+    const payload = lastQuestion
+      ? { question_id: lastQuestion.id, answer: input.trim() }
+      : { input_query: input.trim() };
+
+    console.log("Payload Sent:", payload);
+
+    ws.current?.send(JSON.stringify(payload));
+
+    setMessages((prev) => [
+      ...prev,
+      { id: Date.now(), type: "answer", text: input.trim(), user: true },
+    ]);
+
+    setInput("");
+  };
+
+  // Download contract
+  const handleDownloadContract = (
+    e: React.MouseEvent,
+    customization: ContractCustomizationPayload
+  ) => {
+    downloadContractHelper(e, {
+      contractId,
+      customization,
+      setShowConfirmationModal,
+      setShowModal,
+      setIsLoading: setisLoading,
+    });
+  };
+
+  const onRedirectToSignature = async (
+    e: React.MouseEvent,
+    payload: ContractCustomizationPayload
+  ) => {
+    e.preventDefault();
+
+    const redirectWindow = window.open("", "_blank");
+
+    if (!redirectWindow) {
+      toast.error("Popup blocked. Please allow popups.");
+      return;
+    }
+
+    await downloadContractHelper(e, {
+      contractId,
+      customization: payload,
+      setShowConfirmationModal,
+      setShowModal: setShowCustomizeModal,
+      setIsLoading: setisLoading,
+    });
+  };
+
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden">
-      <div className="flex-1 flex flex-col ">
-        <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
-          <div className="flex items-center justify-between ">
-            <div className="flex items-center justify-between ml-8">
-              <h1 className="text-xl font-bold">{legalInputQuery}</h1>
+    <div
+      className={`flex h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white overflow-hidden transition-all duration-300`}
+    >
+      <div
+        className={`flex-1 flex flex-col transition-all duration-300
+      ${isOpen ? "ml-0 w-full" : "w-full"}`}
+      >
+        <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-[20px] relative">
+          <div className="flex items-center justify-between">
+            {/* Heading - left aligned */}
+            <h1 className={`text-xl font-bold ${isOpen ? "ml-8" : "ml-16"}`}>
+              {legalInputQuery}
+            </h1>
+
+            {/* Progress Bar - center */}
+            {totalSteps > 0 && (
+              <div className="absolute left-1/2 transform -translate-x-1/2 flex flex-col items-center">
+                <div className="w-[250px] h-3 bg-gray-300 dark:bg-gray-700 rounded-full overflow-hidden shadow-inner">
+                  <div
+                    className="h-3 rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-purple-500 via-pink-500 to-red-500"
+                    style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+                  />
+                </div>
+                <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                  Step {currentStep} of {totalSteps}
+                </span>
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              {/* Download Contract Button */}
+              <Button
+                disabled={!isContractReady}
+                onClick={() => setShowCustomizeModal(true)}
+                className={`flex items-center gap-2 text-white bg-gradient-to-r from-purple-500 via-purple-600 to-blue-600
+    ${
+      !isContractReady
+        ? "opacity-50 cursor-not-allowed"
+        : "hover:from-purple-600 hover:via-purple-700 hover:to-blue-700"
+    }`}
+              >
+                <Download size={16} />
+                Download
+              </Button>
+
+              <Button
+                className="flex items-center gap-2 text-white bg-gradient-to-r from-purple-500 via-purple-600 to-blue-600 hover:from-purple-600 hover:via-purple-700 hover:to-blue-700 shadow-lg rounded-lg transition-all"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowReferences(true);
+                }}
+              >
+                <Link size={16} />
+                References
+              </Button>
+              {/* 🔹 References Sidebar */}
+              <ReferencesSidebar
+                isOpen={showReferences}
+                onClose={() => setShowReferences(false)}
+                contractId={contractId}
+                cachedReferences={cachedReferences}
+                setCachedReferences={setCachedReferences}
+              />
             </div>
           </div>
         </div>
@@ -318,23 +442,71 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                 >
                   {msg.type === "question" ? (
                     <>
-                      <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-purple-200 dark:border-purple-300">
+                      <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-gray-200 dark:border-gray-300">
                         <Image
-                          src={imageUrl}
+                          src="/images/legal-icon.png"
                           width={18}
                           height={18}
                           alt="LegalAI"
                         />
                       </div>
                       <div className="bg-white dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
+                        {/* Section progress */}
+                        {msg.sectionName && (
+                          <div className="mb-2 text-sm  font-semibold">
+                            {msg.sectionName}
+                          </div>
+                        )}
+                        {/* Question text */}
                         <div className="prose prose-p:my-3 prose-p:last:my-0 max-w-none text-gray-800 dark:text-gray-200">
                           {msg.text.split("\n").map((para, idx) => (
                             <p key={idx}>{para || <br />}</p>
                           ))}
                         </div>
+                        {/* Hint */}
+                        {msg.hint && (
+                          <div className="mt-2 p-2 bg-purple-100 dark:bg-purple-900/20 rounded text-sm text-purple-700 dark:text-gray-300 border border-purple-200 dark:border-purple-800">
+                            <strong>Hint:</strong> {msg.hint}
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  ) : msg.type === "section" ? (
+                    <>
+                      <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-gray-200 dark:border-gray-300">
+                        <Image
+                          src="/images/legal-icon.png"
+                          width={18}
+                          height={18}
+                          alt="LegalAI"
+                        />
+                      </div>
+                      <div className="bg-white dark:bg-purple-900/30 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
+                        <div className=" font-semibold">{msg.progress}</div>
+                        <div className=" text-sm mt-1">{msg.text}</div>
+                      </div>
+                    </>
+                  ) : msg.type === "error" ? (
+                    <>
+                      <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-red-200 dark:border-red-300">
+                        <Image
+                          src="/images/legal-icon.png"
+                          width={18}
+                          height={18}
+                          alt="LegalAI"
+                        />
+                      </div>
+                      <div className="bg-red-50 dark:bg-red-900/20 rounded-lg px-4 py-3 max-w-[80%] border border-red-200 dark:border-red-700 shadow-sm">
+                        <div className="text-red-800 dark:text-red-200 font-semibold">
+                          ⚠️ Validation Error
+                        </div>
+                        <div className="text-red-700 dark:text-red-300 mt-1">
+                          {msg.text}
+                        </div>
                       </div>
                     </>
                   ) : (
+                    // Answer messages
                     <>
                       <div className="order-2 bg-purple-100 dark:bg-purple-900/30 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1">
                         <Image
@@ -349,18 +521,6 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                         <p className="text-gray-800 dark:text-white">
                           {msg.text}
                         </p>
-                        {msg.text.includes("Download the contract below") &&
-                          isContractReady && (
-                            <Button
-                              className="mt-2 text-white"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setShowModal(true);
-                              }}
-                            >
-                              Download Contract
-                            </Button>
-                          )}
                       </div>
                     </>
                   )}
@@ -369,8 +529,13 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
 
             {loading && (
               <div className="flex items-start gap-4">
-                <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-purple-200 dark:border-purple-300">
-                  <Image src={imageUrl} width={18} height={18} alt="LegalAI" />
+                <div className="bg-white dark:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 mt-1 border border-gray-200 dark:border-gray-300">
+                  <Image
+                    src="/images/legal-icon.png"
+                    width={18}
+                    height={18}
+                    alt="LegalAI"
+                  />
                 </div>
                 <div className="bg-white dark:bg-gray-800 rounded-lg px-4 py-3 max-w-[80%] border border-gray-200 dark:border-gray-700 shadow-sm">
                   <div className="flex space-x-2">
@@ -396,7 +561,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         </div>
 
         {/* Input area */}
-        <div className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 py-5 px-8">
+        <div className="bg-white dark:bg-gray-900 py-5 px-8">
           <div className="max-w-3xl mx-auto relative">
             <textarea
               value={input}
@@ -404,15 +569,16 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
+                  // sendMessage();
                   submitFollowUp();
                 }
               }}
-              placeholder="Answer Follow-up Questions..."
-              className="w-full p-4 pr-12 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 resize-none"
+              placeholder="Answer Follow-up Questions.."
+              className="w-full p-4 pr-12 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:border-gray-500 focus:ring-1 focus:ring-purple-500 resize-none"
               rows={1}
               style={{
-                minHeight: "80px", // Increased from 44px
-                maxHeight: "250px", // Increased from 150px
+                minHeight: "80px",
+                maxHeight: "250px",
               }}
               disabled={isContractReady}
             />
@@ -435,36 +601,131 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
         </div>
       </div>
 
-      {/* Modals */}
-      {showModal && (
-        <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
-          <div className="p-6 w-[300px] md:w-[400px] lg:w-[400px]">
-            <h2 className="text-2xl font-bold mb-6 text-center text-black">
-              Download Contract
-            </h2>
-            <div className="flex justify-center space-x-4">
-              <Button
-                onClick={(e) => handleDownloadContract(e)}
-                className="text-white px-6 py-3 text-lg font-semibold rounded-lg transition"
-              >
-                {isloading ? (
-                  <Loader size="small" className="text-white fill-white" />
-                ) : (
-                  "Confirm Download"
-                )}
-              </Button>
-              <Button
-                onClick={() => setShowModal(false)}
-                className="bg-gray-300 text-black px-6 py-3 text-lg font-semibold rounded-lg hover:bg-gray-400 transition"
-              >
-                Cancel
-              </Button>
+      <CustomizeContractModal
+        isOpen={showCustomizeModal}
+        onClose={() => setShowCustomizeModal(false)}
+        onDownload={handleDownloadContract}
+        onRedirectToSignature={onRedirectToSignature}
+      />
+
+      {showConfirmationModal && (
+        <Modal
+          isOpen={showConfirmationModal}
+          onClose={() => setShowConfirmationModal(false)}
+        >
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]">
+            <div className="bg-white dark:bg-gray-800 px-10 py-8 rounded-2xl shadow-2xl w-full max-w-lg">
+              <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-8 text-center">
+                Do you wish to share this contract with another party?
+              </h2>
+              <div className="flex justify-center gap-6">
+                <button
+                  onClick={() => {
+                    setContractToSend(true);
+                    setShowConfirmationModal(false);
+                  }}
+                  className="px-8 py-3 rounded-lg bg-blue-600 text-white dark:bg-blue-500 dark:text-white hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors shadow-md hover:shadow-lg font-medium"
+                >
+                  Yes
+                </button>
+                <button
+                  onClick={() => setShowConfirmationModal(false)}
+                  className="px-8 py-3 rounded-lg bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors shadow-md hover:shadow-lg font-medium"
+                >
+                  No
+                </button>
+              </div>
             </div>
           </div>
         </Modal>
       )}
 
-      {showConfirmationModal && (
+      {contractToSend && (
+        <Modal isOpen={contractToSend} onClose={() => setContractToSend(false)}>
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]">
+            {/* Modal container: bigger size */}
+            <div className="bg-white dark:bg-gray-900 px-12 py-10 rounded-3xl shadow-2xl w-full max-w-xl">
+              {/* Heading: smaller text */}
+              <h2 className="text-xl md:text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6 text-center">
+                Enter the recipient's email address
+              </h2>
+
+              {/* Input */}
+              <Textarea
+                value={userEmail}
+                onChange={(e) => setUserEmail(e.target.value)}
+                placeholder="Enter email"
+                className="w-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 p-3 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition"
+              />
+
+              {/* Buttons */}
+              <div className="flex gap-6 mt-4 justify-center">
+                <Button
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    setisLoading(true);
+                    if (!userEmail) {
+                      toast.error("Please enter an email address.");
+                      setisLoading(false);
+                      return;
+                    }
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(userEmail)) {
+                      toast.error("Please enter a valid email address.");
+                      setisLoading(false);
+                      return;
+                    }
+                    const token = localStorage.getItem("token");
+                    try {
+                      const response = await axios.post(
+                        "wss://backend.legalai.one/legal/create_contract",
+                        { contract_id: contractId, email: userEmail },
+                        {
+                          headers: {
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "application/json",
+                          },
+                        }
+                      );
+                      if (response.data.status === 200) {
+                        toast.success("Contract sent successfully!");
+                        setContractToSend(false);
+                      } else {
+                        toast.error("Failed to send contract.");
+                      }
+                    } catch (error) {
+                      console.error("Error sending contract:", error);
+                      toast.error("Failed to send the contract.");
+                    } finally {
+                      setisLoading(false);
+                    }
+                  }}
+                  className="px-8 py-3 rounded-lg bg-blue-600 text-white dark:bg-blue-500 dark:text-white hover:bg-blue-700 dark:hover:bg-blue-600 shadow-md hover:shadow-lg transition-colors font-medium flex items-center justify-center"
+                >
+                  {isloading ? (
+                    <Loader size="small" className="text-white fill-white" />
+                  ) : (
+                    "Submit"
+                  )}
+                </Button>
+
+                <Button
+                  onClick={() => setContractToSend(false)}
+                  className="px-8 py-3 rounded-lg bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600 shadow-md hover:shadow-lg transition-colors font-medium"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+{
+  /* {showConfirmationModal && (
         <Modal
           isOpen={showConfirmationModal}
           onClose={() => setShowConfirmationModal(false)}
@@ -492,9 +753,11 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
             </div>
           </div>
         </Modal>
-      )}
+      )} */
+}
 
-      {contractToSend && (
+{
+  /* {contractToSend && (
         <Modal isOpen={contractToSend} onClose={() => setContractToSend(false)}>
           <div className="p-6 flex flex-col items-center">
             <h2 className="text-xl  text-black font-bold mb-6 text-center">
@@ -525,9 +788,7 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
                   const token = localStorage.getItem("token");
                   try {
                     const response = await axios.post(
-                      // "http://192.168.18.43:8001/legal/create_contract",
-
-                      "hhttps://backend.legalai.one/legal/create_contract",
+                      "https://192.168.18.43:8003/legal/create_contract_optimized_v1",
                       { contract_id: contractId, email: userEmail },
                       {
                         headers: {
@@ -567,7 +828,140 @@ export function FollowUpQuestion({ inputQuery }: FollowUpQuestionProps) {
             </div>
           </div>
         </Modal>
-      )}
-    </div>
-  );
+      )} */
 }
+
+// useEffect(() => {
+//   const token = localStorage.getItem("token");
+//   const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws/legal_contract_chat_v2_with_improvements/${token}`;
+//   ws.current = new WebSocket(wsUrl);
+
+//   ws.current.onopen = () => {
+//     console.log("WebSocket connected");
+//     if (inputQuery) {
+//       ws.current?.send(JSON.stringify({ input_query: inputQuery }));
+//     }
+//   };
+
+//   ws.current.onmessage = (event) => {
+//     const data: WebSocketMessage = JSON.parse(event.data);
+//     console.log("📘 WS message received:", data);
+//     processWebSocketMessage(data);
+//   };
+
+//   ws.current.onerror = (error) => {
+//     console.error("WebSocket error:", error);
+//   };
+
+//   ws.current.onclose = () => {
+//     console.log("WebSocket closed");
+//   };
+
+//   return () => {
+//     ws.current?.close();
+//   };
+// }, [inputQuery]);
+
+// const processWebSocketMessage = (data: WebSocketMessage) => {
+//   console.log("📘 Parsed WebSocket data:", data);
+
+//   //  Update contractId as soon as backend sends it (only once)
+//   if (data.contract_id && contractId === null) {
+//     setContractId(data.contract_id);
+//     console.log("contractId set:", data.contract_id);
+//   }
+
+//   // Skip grouped question notifications
+//   if (data.result === "Questions grouped by section and saved.") return;
+
+//   // Section start
+//   if (data.section_start && data.section_name && data.progress) {
+//     const sectionMessage: ChatMessage = {
+//       id: Date.now(),
+//       type: "section",
+//       text: data.section_name,
+//       sectionName: data.section_name,
+//       progress: data.progress,
+//     };
+//     setMessages((prev) => [...prev, sectionMessage]);
+
+//     const match = data.progress.match(/Step (\d+) of (\d+)/);
+//     if (match) {
+//       const current = parseInt(match[1], 10);
+//       const total = parseInt(match[2], 10);
+//       setCurrentStep(current);
+//       setTotalSteps(total);
+//     }
+
+//     return;
+//   }
+
+//   // Question message
+//   if (data.question_id && data.question) {
+//     setLoading(false);
+//     const newMessage: ChatMessage = {
+//       id: data.question_id,
+//       type: "question",
+//       text: data.question,
+//       sectionName: data.section_name,
+//       hint: data.hint,
+//     };
+//     setMessages((prev) => [...prev, newMessage]);
+//     return;
+//   }
+
+//   // Error message
+//   if (data.status === "error" && data.message) {
+//     setMessages((prev) => [
+//       ...prev,
+//       { id: Date.now(), type: "error", text: data.message! },
+//     ]);
+//     return;
+//   }
+
+//   // All questions answered
+//   if (data.result === "All questions answered.") {
+//     setIsContractReady(true);
+//     setMessages((prev) => [
+//       ...prev,
+//       {
+//         id: Date.now(),
+//         type: "answer",
+//         text: "Your questions are answered. Now you can download the contract.",
+//       },
+//     ]);
+//     return;
+//   }
+
+//   // Any other result (general messages)
+//   if (
+//     data.result &&
+//     !["Authenticated", "All questions saved."].includes(data.result)
+//   ) {
+//     setLoading(false);
+//     const type: MessageType = "question";
+//     setMessages((prev) => [
+//       ...prev,
+//       { id: Date.now(), type, text: data.result! },
+//     ]);
+//     if (isFirstResult) setIsFirstResult(false);
+//   }
+// };
+
+// const submitFollowUp = () => {
+//   if (!input.trim()) return;
+
+//   const lastQuestion = messages[messages.length - 1];
+//   const payload =
+//     lastQuestion && lastQuestion.type === "question"
+//       ? { question_id: lastQuestion.id, answer: input.trim() }
+//       : { input_query: input.trim() };
+
+//   ws.current?.send(JSON.stringify(payload));
+
+//   setMessages((prev) => [
+//     ...prev,
+//     { id: Date.now(), type: "answer", text: input.trim(), user: true },
+//   ]);
+//   setInput("");
+// };

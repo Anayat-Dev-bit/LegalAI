@@ -58,7 +58,7 @@ export default function Page() {
           // domain: "localhost",
           sameSite: "Lax",
         });
-        toast.success("Login successful!");
+        toast.success("Login successful!", { position: "top-right" });
         // router.refresh();
         router.push("/");
       } else {
@@ -66,9 +66,11 @@ export default function Page() {
       }
     } catch (error: any) {
       if (error.response?.status === 401) {
-        toast.error("Invalid credentials!");
+        toast.error("Invalid credentials!", { position: "top-right" });
       } else {
-        toast.error("Failed to log in. Please check your connection.");
+        toast.error("Failed to log in. Please check your connection.", {
+          position: "top-right",
+        });
       }
     } finally {
       setLoading(false);

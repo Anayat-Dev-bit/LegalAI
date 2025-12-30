@@ -1,20 +1,32 @@
 "use client";
-import { useState } from "react";
-import LayoutWrapper from "@/components/custom/LayoutWrapper";
+
+import { SidebarProvider, useSidebar } from "./context/SidebarContext";
 import { Sidebar } from "@/components/custom/sidebar";
+import LayoutWrapper from "@/components/custom/LayoutWrapper";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <SidebarProvider>
+      <DashboardStructure>{children}</DashboardStructure>
+    </SidebarProvider>
+  );
+}
+
+function DashboardStructure({ children }: { children: React.ReactNode }) {
+  const { isOpen, setIsOpen } = useSidebar();
 
   return (
-    <div >
-      <Sidebar isSidebarOpen={setIsOpen}/>
-      <div ><LayoutWrapper>{children}</LayoutWrapper></div>
-      
+    <div className="flex">
+      <Sidebar />
+
+      {/* Main Content Wrapper */}
+      <div className="flex-1">
+        <LayoutWrapper>{children}</LayoutWrapper>
+      </div>
     </div>
   );
 }

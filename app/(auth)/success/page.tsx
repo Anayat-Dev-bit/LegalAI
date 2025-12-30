@@ -1,8 +1,3 @@
-
-
-
-
-
 "use client";
 
 import { Sidebar } from "@/components/custom/sidebar";
@@ -19,13 +14,14 @@ export default function SuccessPage() {
   const priceId = searchParams.get("plan_id");
   const [isLoading, setIsLoading] = useState(true);
   const [isVerified, setIsVerified] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
     const verifyPayment = async () => {
       try {
         const token = localStorage.getItem("token");
         if (!token) {
-          toast.error("Authentication required");
+          toast.error("Authentication required", { position: "top-right" });
           window.location.href = "/login";
           return;
         }
@@ -49,11 +45,11 @@ export default function SuccessPage() {
         if (response.status === 200) {
           setIsVerified(true);
         } else {
-          toast.error("Payment verification failed");
+          toast.error("Payment verification failed", { position: "top-right" });
         }
       } catch (error) {
         console.error("Verification error:", error);
-        toast.error("Error verifying payment");
+        toast.error("Error verifying payment", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -87,7 +83,8 @@ export default function SuccessPage() {
               Payment Verification Failed
             </h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6">
-              We couldn't verify your payment. Please contact support if the problem persists.
+              We couldn't verify your payment. Please contact support if the
+              problem persists.
             </p>
             <Link
               href="/support"
@@ -104,7 +101,7 @@ export default function SuccessPage() {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
       <Sidebar />
-      
+
       <div className="flex-1 ml-0 md:ml-64 p-6 md:p-10 overflow-auto">
         <div className="max-w-2xl mx-auto">
           {/* Success Card */}
@@ -113,12 +110,13 @@ export default function SuccessPage() {
             <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-8 text-center">
               <div className="flex justify-center mb-4">
                 <div className="bg-white/20 p-4 rounded-full">
-                  <CheckCircle2 className="w-12 h-12 text-white" strokeWidth={1.5} />
+                  <CheckCircle2
+                    className="w-12 h-12 text-white"
+                    strokeWidth={1.5}
+                  />
                 </div>
               </div>
-              <h1 className="text-3xl font-bold text-white mb-2">
-                Thank You!
-              </h1>
+              <h1 className="text-3xl font-bold text-white mb-2">Thank You!</h1>
               <p className="text-white/90 text-lg">
                 Your payment was successfully processed
               </p>
@@ -131,7 +129,8 @@ export default function SuccessPage() {
                   We appreciate your trust in us
                 </h2>
                 <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
-                  Your subscription is now active. You'll receive a confirmation email with all the details shortly.
+                  Your subscription is now active. You'll receive a confirmation
+                  email with all the details shortly.
                 </p>
               </div>
 
@@ -149,17 +148,19 @@ export default function SuccessPage() {
                       <h4 className="font-medium">Start Exploring</h4>
                     </div>
                     <p className="text-sm text-gray-600 dark:text-gray-300">
-                      Your account has been upgraded with premium features. Start using them right away!
+                      Your account has been upgraded with premium features.
+                      Start using them right away!
                     </p>
                   </div>
-                  
+
                   <div className="bg-gray-50 dark:bg-gray-700/50 p-5 rounded-xl border border-gray-200 dark:border-gray-600">
                     <div className="flex items-center mb-3">
                       <Mail className="w-5 h-5 mr-2 text-blue-500" />
                       <h4 className="font-medium">Check Your Email</h4>
                     </div>
                     <p className="text-sm text-gray-600 dark:text-gray-300">
-                      We've sent a receipt and subscription details to your registered email address.
+                      We've sent a receipt and subscription details to your
+                      registered email address.
                     </p>
                   </div>
                 </div>

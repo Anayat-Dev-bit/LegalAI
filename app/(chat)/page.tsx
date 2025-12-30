@@ -1,22 +1,39 @@
+// "use client";
+
+// import { SidebarProvider } from "@/app/(auth)/dashboard/context/SidebarContext";
+// import { Main } from "@/app/(auth)/dashboard/main";
+// import { Sidebar } from "@/components/custom/sidebar";
+// import { useState } from "react";
+
+// export default function Page() {
+//   const [isOpen, setIsOpen] = useState(true);
+
+//   return (
+//     <SidebarProvider>
+//       <div className="flex">
+//         {/* <Sidebar /> */}
+//         <Sidebar isOpen={isOpen} onToggle={setIsOpen} />
+
+//         <Main />
+//       </div>
+//     </SidebarProvider>
+//   );
+// }
 "use client";
 
-import { useState } from "react";
-
-import { Chat } from "@/components/custom/chat";
-import { Main } from "@/components/custom/main";
+import { SidebarProvider } from "@/app/(auth)/dashboard/context/SidebarContext";
+import { Main } from "@/app/(auth)/dashboard/main";
 import { Sidebar } from "@/components/custom/sidebar";
-import { generateUUID } from "@/lib/utils";
 
 export default function Page() {
-  const [isOpen, setIsOpen] = useState(true);
-
-  const id = generateUUID();
   return (
-    <div>
-      <Sidebar isSidebarOpen={setIsOpen} />
-      <div>
-        <Main />
-      </div>
+    <div className="w-full min-h-screen">
+      <SidebarProvider>
+        <div className="flex">
+          <Sidebar />
+          <Main />
+        </div>
+      </SidebarProvider>
     </div>
   );
 }

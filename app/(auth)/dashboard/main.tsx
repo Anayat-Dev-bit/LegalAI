@@ -1,19 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sidebar } from "./sidebar";
 import Link from "next/link";
-import { Button } from "../ui/button";
+import { Button } from "../../../components/ui/button";
 import Image from "next/image";
+import { useSidebar } from "./context/SidebarContext";
 import {
   FaFileContract,
   FaLightbulb,
   FaBalanceScale,
   FaRocket,
 } from "react-icons/fa";
-import { FiZap, FiShield, FiClock } from "react-icons/fi";
-import imageUrl from "../../public/images/legal-icon .png";
+
 export function Main() {
+  const { isOpen } = useSidebar();
+
   const features = [
     {
       id: 1,
@@ -39,14 +40,16 @@ export function Main() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex-col overflow-hidden">
+    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex-col overflow-visible w-full">
       <div className="flex flex-1 h-[calc(100vh-64px)]  mt-14">
         {" "}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="flex-1 flex flex-col items-center p-6 md:p-12 ml-0 md:ml-64"
+          className={`flex-1 flex flex-col p-6 md:p-12 transition-all duration-300
+  ${isOpen ? "md:ml-64 items-start md:items-center" : "ml-0 items-center"}
+`}
         >
           {/* Hero Section */}
           <motion.div
@@ -60,9 +63,9 @@ export function Main() {
               whileTap={{ scale: 0.95 }}
               className="inline-block mb-4"
             >
-              <div className="dark:bg-[#D3D3D3] p-2 dark:rounded-lg">
+              <div className="bg-gray-200 p-2 rounded-lg">
                 <Image
-                  src={imageUrl}
+                  src="/images/legal-icon.png"
                   height={60}
                   width={60}
                   alt="legal logo"
@@ -70,7 +73,7 @@ export function Main() {
                 />
               </div>
             </motion.div>
-            <h1 className="text-3x mb-4 md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 dark:from-purple-400 dark:to-blue-300 mb-2">
+            <h1 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-blue-500 dark:from-purple-400 dark:to-blue-300 mb-4">
               {" "}
               Welcome to LegalAI
             </h1>
@@ -147,16 +150,6 @@ export function Main() {
           </div>
         </motion.div>
       </div>
-
-      {/* Footer */}
-      <motion.footer
-        className="p-4 text-center text-gray-500 dark:text-gray-400 text-sm md:ml-64 border-t border-gray-200 dark:border-gray-700"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
-      >
-        © {new Date().getFullYear()} Datalytics AI. All rights reserved.
-      </motion.footer>
     </div>
   );
 }

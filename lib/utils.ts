@@ -24,7 +24,7 @@ export const fetcher = async (url: string) => {
 
   if (!res.ok) {
     const error = new Error(
-      "An error occurred while fetching the data.",
+      "An error occurred while fetching the data."
     ) as ApplicationError;
 
     error.info = await res.json();
@@ -64,7 +64,7 @@ function addToolMessageToChat({
         ...message,
         toolInvocations: message.toolInvocations.map((toolInvocation) => {
           const toolResult = toolMessage.content.find(
-            (tool) => tool.toolCallId === toolInvocation.toolCallId,
+            (tool) => tool.toolCallId === toolInvocation.toolCallId
           );
 
           if (toolResult) {
@@ -85,7 +85,7 @@ function addToolMessageToChat({
 }
 
 export function convertToUIMessages(
-  messages: Array<CoreMessage>,
+  messages: Array<CoreMessage>
 ): Array<Message> {
   return messages.reduce((chatMessages: Array<Message>, message) => {
     if (message.role === "tool") {
@@ -136,3 +136,24 @@ export function getTitleFromChat(chat: Chat) {
 
   return firstMessage.content;
 }
+
+export const isActive = (path: string, currentPath: string) => {
+  if (
+    path.startsWith("/dashboard/history/") ||
+    currentPath.startsWith("/dashboard/history/")
+  ) {
+    const dynamicMatch =
+      currentPath.startsWith("/dashboard/history/") &&
+      path.startsWith("/dashboard/history/") &&
+      currentPath === path;
+
+    return dynamicMatch
+      ? "bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300"
+      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800";
+  }
+
+  // Regular static routes
+  return currentPath === path
+    ? "bg-gray-100 dark:bg-gray-800 text-black dark:text-white"
+    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800";
+};

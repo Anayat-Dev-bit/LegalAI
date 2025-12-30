@@ -17,7 +17,7 @@ export function AuthorizePayment({
 }) {
   const { data: reservation, mutate } = useSWR(
     `/api/reservation?id=${intent.reservationId}`,
-    fetcher,
+    fetcher
   );
 
   const [input, setInput] = useState("");
@@ -32,7 +32,7 @@ export function AuthorizePayment({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ magicWord }),
-        },
+        }
       );
 
       if (!response.ok) {
@@ -46,7 +46,7 @@ export function AuthorizePayment({
       if (error instanceof Error) {
         toast.error(error.message);
       } else {
-        toast.error("An unknown error occurred");
+        toast.error("An unknown error occurred", { position: "top-right" });
       }
     }
   };

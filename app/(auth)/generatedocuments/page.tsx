@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -16,6 +14,7 @@ import { Sidebar } from "@/components/custom/sidebar";
 
 export default function Page() {
   const [apiId, setApiId] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [inputQuery, setInputQuery] = useState<string>("");
   const [suggestedActions, setSuggestedActions] = useState<
     { id: string; title: string; label: string; action: string }[]
@@ -40,16 +39,20 @@ export default function Page() {
 
         if (response.data.status === 200) {
           setSuggestedActions(
-            response.data.result.map((template: { id: string; template_name: string }) => ({
-              id: template.id,
-              title: template.template_name,
-              label: `Generate ${template.template_name} contract`,
-              action: `Use template ID: ${template.id}`,
-            }))
+            response.data.result.map(
+              (template: { id: string; template_name: string }) => ({
+                id: template.id,
+                title: template.template_name,
+                label: `Generate ${template.template_name} contract`,
+                action: `Use template ID: ${template.id}`,
+              })
+            )
           );
         }
       } catch (error) {
-        toast.error("Failed to fetch contract templates");
+        toast.error("Failed to fetch contract templates", {
+          position: "top-right",
+        });
       } finally {
         setIsLoading(false);
       }
@@ -85,7 +88,7 @@ export default function Page() {
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center p-6">
             {/* Hero Section */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-center mb-12"
@@ -94,7 +97,8 @@ export default function Page() {
                 Legal Contract Assistant
               </h1>
               <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl">
-                Generate, review, and customize legal contracts with AI assistance
+                Generate, review, and customize legal contracts with AI
+                assistance
               </p>
             </motion.div>
 
@@ -107,15 +111,15 @@ export default function Page() {
               </div>
             ) : (
               <>
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="w-full max-w-6xl"
                 >
                   <h2 className="text-2xl font-semibold text-gray-800 dark:text-white mb-6 px-4">
-                    Start with a template
+                    Start with a
                   </h2>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4">
                     {suggestedActions.map((action, index) => (
                       <motion.div
@@ -163,7 +167,7 @@ export default function Page() {
                 </motion.div>
 
                 {/* Custom Query Input */}
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}

@@ -28,7 +28,7 @@ export default function PlanDetails() {
   useEffect(() => {
     const fetchCredits = async () => {
       const token = localStorage.getItem("token");
-      
+
       if (!token) {
         setLoading(false);
         return;
@@ -45,10 +45,10 @@ export default function PlanDetails() {
         if (res.data.status === 200) {
           setCredits(res.data.result);
         } else {
-          toast.error("Failed to load plan details");
+          toast.error("Failed to load plan details", { position: "top-right" });
         }
       } catch (error) {
-        toast.error("Error fetching plan details");
+        toast.error("Error fetching plan details"), { position: "top-right" };
         console.error("Fetch credits error:", error);
       } finally {
         setLoading(false);
@@ -60,7 +60,7 @@ export default function PlanDetails() {
 
   const getPlanIcon = () => {
     if (!credits) return null;
-    
+
     if (credits.subscription_plan.toLowerCase().includes("premium")) {
       return <FaGem className="text-purple-700 text-2xl" />;
     } else if (credits.subscription_plan.toLowerCase().includes("business")) {
@@ -89,8 +89,7 @@ export default function PlanDetails() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
-      
-      <main className="flex-1 p-6 md:p-8 mt-10" >
+      <main className="flex-1 p-6 md:p-8 mt-10">
         <div className="max-w-4xl mx-auto ">
           {/* Plan Header */}
           <div className="bg-gradient-to-r from-purple-600 to-blue-500 p-6 rounded-xl shadow-md text-white mb-6">
@@ -100,7 +99,9 @@ export default function PlanDetails() {
                   {getPlanIcon()}
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold">{credits.subscription_plan}</h2>
+                  <h2 className="text-2xl font-bold">
+                    {credits.subscription_plan}
+                  </h2>
                   <p className="text-purple-100">Active Plan</p>
                 </div>
               </div>
@@ -121,34 +122,51 @@ export default function PlanDetails() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 {/* Contract Credits */}
                 <div className="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
-          
-            <Link href="/dashboard/contracts" className="block">      <div className="flex items-center mb-4">
-                    <div className="bg-purple-100 dark:bg-purple-900 p-2 rounded-full mr-3">
-                      <FiFileText className="text-purple-500 dark:text-purple-300" />
+                  <Link href="/dashboard/contracts" className="block">
+                    {" "}
+                    <div className="flex items-center mb-4">
+                      <div className="bg-purple-100 dark:bg-purple-900 p-2 rounded-full mr-3">
+                        <FiFileText className="text-purple-500 dark:text-purple-300" />
+                      </div>
+                      <h4 className="font-medium text-gray-800 dark:text-white">
+                        Contract Credits
+                      </h4>
                     </div>
-                    <h4 className="font-medium text-gray-800 dark:text-white">Contract Credits</h4>
-                  </div>
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-                      <span className="text-gray-600 dark:text-gray-300">Total:</span>
-                      <span className="font-semibold">{credits.credits_given}</span>
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
+                        <span className="text-gray-600 dark:text-gray-300">
+                          Total:
+                        </span>
+                        <span className="font-semibold">
+                          {credits.credits_given}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
+                        <span className="text-gray-600 dark:text-gray-300">
+                          Used:
+                        </span>
+                        <span className="font-semibold">
+                          {credits.credits_used}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center py-2">
+                        <span className="text-gray-600 dark:text-gray-300">
+                          Remaining:
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            credits.credits_remaining <
+                            credits.credits_given * 0.2
+                              ? "text-red-500"
+                              : "text-green-500"
+                          }`}
+                        >
+                          {credits.credits_remaining}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-                      <span className="text-gray-600 dark:text-gray-300">Used:</span>
-                      <span className="font-semibold">{credits.credits_used}</span>
-                    </div>
-                    <div className="flex justify-between items-center py-2">
-                      <span className="text-gray-600 dark:text-gray-300">Remaining:</span>
-                      <span className={`font-semibold ${
-                        credits.credits_remaining < credits.credits_given * 0.2 
-                          ? "text-red-500" 
-                          : "text-green-500"
-                      }`}>
-                        {credits.credits_remaining}
-                      </span>
-                    </div>
-                  </div>
-              </Link>    </div>
+                  </Link>{" "}
+                </div>
 
                 {/* Search Credits */}
                 <div className="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
@@ -156,24 +174,39 @@ export default function PlanDetails() {
                     <div className="bg-blue-100 dark:bg-blue-900 p-2 rounded-full mr-3">
                       <FaSearch className="text-blue-500 dark:text-blue-300" />
                     </div>
-                    <h4 className="font-medium text-gray-800 dark:text-white">Search Credits</h4>
+                    <h4 className="font-medium text-gray-800 dark:text-white">
+                      Search Credits
+                    </h4>
                   </div>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-                      <span className="text-gray-600 dark:text-gray-300">Total:</span>
-                      <span className="font-semibold">{credits.search_credits_given}</span>
+                      <span className="text-gray-600 dark:text-gray-300">
+                        Total:
+                      </span>
+                      <span className="font-semibold">
+                        {credits.search_credits_given}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600">
-                      <span className="text-gray-600 dark:text-gray-300">Used:</span>
-                      <span className="font-semibold">{credits.search_credits_used}</span>
+                      <span className="text-gray-600 dark:text-gray-300">
+                        Used:
+                      </span>
+                      <span className="font-semibold">
+                        {credits.search_credits_used}
+                      </span>
                     </div>
                     <div className="flex justify-between items-center py-2">
-                      <span className="text-gray-600 dark:text-gray-300">Remaining:</span>
-                      <span className={`font-semibold ${
-                        credits.search_credits_remaining < credits.search_credits_given * 0.2 
-                          ? "text-red-500" 
-                          : "text-green-500"
-                      }`}>
+                      <span className="text-gray-600 dark:text-gray-300">
+                        Remaining:
+                      </span>
+                      <span
+                        className={`font-semibold ${
+                          credits.search_credits_remaining <
+                          credits.search_credits_given * 0.2
+                            ? "text-red-500"
+                            : "text-green-500"
+                        }`}
+                      >
                         {credits.search_credits_remaining}
                       </span>
                     </div>

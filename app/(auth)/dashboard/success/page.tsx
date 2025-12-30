@@ -1,28 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 "use client";
 
 import { Sidebar } from "@/components/custom/sidebar";
@@ -32,12 +7,12 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import Error from '../../../../public/images/errorIcon.svg'
+import Error from "../../../../public/images/errorIcon.svg";
 import Image from "next/image";
-import Success from '../../../../public/images/Success Icon (1).svg'
+import Success from "../../../../public/images/Success Icon (1).svg";
 
 // This ensures the page is rendered on each request
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -52,7 +27,7 @@ function SuccessContent() {
       try {
         const token = localStorage.getItem("token");
         if (!token) {
-          toast.error("Authentication required");
+          toast.error("Authentication required", { position: "top-right" });
           window.location.href = "/login";
           return;
         }
@@ -74,19 +49,19 @@ function SuccessContent() {
 
         if (response.status === 200) {
           setIsVerified(true);
-            setPaymentStatus("success");
+          setPaymentStatus("success");
         } else {
-                    setIsVerified(false);
+          setIsVerified(false);
 
-                    setPaymentStatus("declined");
+          setPaymentStatus("declined");
 
-          toast.error("Payment verification failed");
+          toast.error("Payment verification failed", { position: "top-right" });
         }
       } catch (error) {
-          setIsVerified(false);
+        setIsVerified(false);
         setPaymentStatus("declined");
         console.error("Verification error:", error);
-        toast.error("Error verifying payment");
+        toast.error("Error verifying payment", { position: "top-right" });
       } finally {
         setIsLoading(false);
       }
@@ -96,8 +71,6 @@ function SuccessContent() {
       verifyPayment();
     } else {
       setIsLoading(false);
-
-   
     }
   }, [sessionId, priceId]);
 
@@ -108,160 +81,177 @@ function SuccessContent() {
       </div>
     );
   }
-  const handleMouseOver = (e: React.MouseEvent<HTMLAnchorElement>, hoverColor: string) => {
+  const handleMouseOver = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    hoverColor: string
+  ) => {
     const target = e.currentTarget;
     target.style.backgroundColor = hoverColor;
   };
 
-  const handleMouseOut = (e: React.MouseEvent<HTMLAnchorElement>, originalColor: string) => {
+  const handleMouseOut = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    originalColor: string
+  ) => {
     const target = e.currentTarget;
     target.style.backgroundColor = originalColor;
   };
   if (!isVerified) {
     return (
-     <div className="flex-1 ml-0 p-6 md:p-10 overflow-auto flex items-center justify-center">
-      {/* Success Card */}
-      {paymentStatus === "success" && isVerified ? (
-        <div className="
+      <div className="flex-1 ml-0 p-6 md:p-10 overflow-auto flex items-center justify-center">
+        {/* Success Card */}
+        {paymentStatus === "success" && isVerified ? (
+          <div
+            className="
           w-[280px] h-[260px]
           sm:w-[320px] sm:h-[300px]
           md:w-[380px] md:h-[340px]
           lg:w-[420px] lg:h-[360px]
           rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
         border bg-white backdrop-blur-md
-        ">
-          {/* Icon */}
-         <div
-  className="
+        "
+          >
+            {/* Icon */}
+            <div
+              className="
     flex items-center justify-center mb-4
     
   "
->
- <Image
-              src={Success}
-              alt="Success Icon"
-              width={40}
-              height={40}
-              className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
-            />
+            >
+              <Image
+                src={Success}
+                alt="Success Icon"
+                width={40}
+                height={40}
+                className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
+              />
             </div>
 
-          {/* Title */}
-          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Success!</p>
-          
-          {/* Heading */}
-          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-blue-900 mb-3">
-            Congratulations!
-          </h2>
-          
-          {/* Description */}
-          <p className="text-xs md:text-sm text-gray-500 mb-6">
-            Your subscription is now active!
-          </p>
+            {/* Title */}
+            <p className="text-sm md:text-base text-gray-700 mb-2">
+              Payment Success!
+            </p>
 
-          {/* Button */}
-          <Link
-            href="/dashboard"
-            className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors flex justify-center items-center text-center"
-            style={{ backgroundColor: '#003366' }}
-            onMouseOver={(e) => handleMouseOver(e, '#002b59')}
-            onMouseOut={(e) => handleMouseOut(e, '#003366')}
-          >
-            Continue
-          </Link>
-        </div>
-      ) : (
-        /* Declined Card */
-        <div className="
+            {/* Heading */}
+            <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-blue-900 mb-3">
+              Congratulations!
+            </h2>
+
+            {/* Description */}
+            <p className="text-xs md:text-sm text-gray-500 mb-6">
+              Your subscription is now active!
+            </p>
+
+            {/* Button */}
+            <Link
+              href="/dashboard"
+              className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors flex justify-center items-center text-center"
+              style={{ backgroundColor: "#003366" }}
+              onMouseOver={(e) => handleMouseOver(e, "#002b59")}
+              onMouseOut={(e) => handleMouseOut(e, "#003366")}
+            >
+              Continue
+            </Link>
+          </div>
+        ) : (
+          /* Declined Card */
+          <div
+            className="
           w-[280px] h-[260px]
           sm:w-[320px] sm:h-[300px]
           md:w-[380px] md:h-[340px]
           lg:w-[420px] lg:h-[360px]
           rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
           bg-[#FCE8E8] border border-[#F5C2C2]
-        ">
-          {/* Icon */}
-          <div
-  className="
+        "
+          >
+            {/* Icon */}
+            <div
+              className="
     flex items-center justify-center mb-4
     
   "
->
- <Image
-              src={Error}
-              alt="error Icon"
-              width={40}
-              height={40}
-              className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
-            />
+            >
+              <Image
+                src={Error}
+                alt="error Icon"
+                width={40}
+                height={40}
+                className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
+              />
             </div>
 
+            {/* Title */}
+            <p className="text-sm md:text-base text-gray-700 mb-2">
+              Payment Declined!
+            </p>
 
-          {/* Title */}
-          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Declined!</p>
-          
-          {/* Heading */}
-          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-indigo-600 mb-3">
-            Uh Oh!
-          </h2>
-          
-          {/* Description */}
-          <p className="text-xs md:text-sm text-gray-500 mb-6">
-            Your subscription was declined!
-          </p>
+            {/* Heading */}
+            <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-indigo-600 mb-3">
+              Uh Oh!
+            </h2>
 
-          {/* Button */}
-          <Link
-            href="/pricing"
-            className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors text-center"
-            style={{ backgroundColor: '#d9534f' }}
-            onMouseOver={(e) => handleMouseOver(e, '#b52d2a')}
-            onMouseOut={(e) => handleMouseOut(e, '#d9534f')}
-          >
-            Try Again
-          </Link>
-        </div>
-      )}
-    </div>
+            {/* Description */}
+            <p className="text-xs md:text-sm text-gray-500 mb-6">
+              Your subscription was declined!
+            </p>
+
+            {/* Button */}
+            <Link
+              href="/pricing"
+              className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors text-center"
+              style={{ backgroundColor: "#d9534f" }}
+              onMouseOver={(e) => handleMouseOver(e, "#b52d2a")}
+              onMouseOut={(e) => handleMouseOut(e, "#d9534f")}
+            >
+              Try Again
+            </Link>
+          </div>
+        )}
+      </div>
     );
   }
 
   return (
-     <div className="flex-1 ml-0 p-6 md:p-10 overflow-auto flex items-center justify-center">
+    <div className="flex-1 ml-0 p-6 md:p-10 overflow-auto flex items-center justify-center">
       {/* Success Card */}
       {paymentStatus === "success" && isVerified ? (
-        <div className="
+        <div
+          className="
           w-[280px] h-[260px]
           sm:w-[320px] sm:h-[300px]
           md:w-[380px] md:h-[340px]
           lg:w-[420px] lg:h-[360px]
           rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
         border bg-white backdrop-blur-md
-        ">
+        "
+        >
           {/* Icon */}
-         <div
-  className="
+          <div
+            className="
     flex items-center justify-center mb-4
     
   "
->
- <Image
+          >
+            <Image
               src={Success}
               alt="Success Icon"
               width={40}
               height={40}
               className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
             />
-            </div>
+          </div>
 
           {/* Title */}
-          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Success!</p>
-          
+          <p className="text-sm md:text-base text-gray-700 mb-2">
+            Payment Success!
+          </p>
+
           {/* Heading */}
           <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-indigo-600 mb-3">
             Congratulations!
           </h2>
-          
+
           {/* Description */}
           <p className="text-xs md:text-sm text-gray-500 mb-6">
             Your subscription is now active!
@@ -271,48 +261,51 @@ function SuccessContent() {
           <Link
             href="/dashboard"
             className="w-28 md:w-32 py-2 rounded-lg font-medium bg-gradient-to-r from-indigo-600 to-purple-500 hover:from-indigo-700 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center  text-white transition-colors flex justify-center items-center text-center"
-            style={{ backgroundColor: '#003366' }}
-            onMouseOver={(e) => handleMouseOver(e, '#002b59')}
-            onMouseOut={(e) => handleMouseOut(e, '#003366')}
+            style={{ backgroundColor: "#003366" }}
+            onMouseOver={(e) => handleMouseOver(e, "#002b59")}
+            onMouseOut={(e) => handleMouseOut(e, "#003366")}
           >
             Continue
           </Link>
         </div>
       ) : (
         /* Declined Card */
-        <div className="
+        <div
+          className="
           w-[280px] h-[260px]
           sm:w-[320px] sm:h-[300px]
           md:w-[380px] md:h-[340px]
           lg:w-[420px] lg:h-[360px]
           rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center
           bg-[#FCE8E8] border border-[#F5C2C2]
-        ">
+        "
+        >
           {/* Icon */}
           <div
-  className="
+            className="
     flex items-center justify-center mb-4
     
   "
->
- <Image
+          >
+            <Image
               src={Error}
               alt="error Icon"
               width={40}
               height={40}
               className="w-12 h-12 md:w-10 md:h-10 lg:w-12 lg:h-12"
             />
-            </div>
-
+          </div>
 
           {/* Title */}
-          <p className="text-sm md:text-base text-gray-700 mb-2">Payment Declined!</p>
-          
+          <p className="text-sm md:text-base text-gray-700 mb-2">
+            Payment Declined!
+          </p>
+
           {/* Heading */}
           <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-blue-900 mb-3">
             Uh Oh!
           </h2>
-          
+
           {/* Description */}
           <p className="text-xs md:text-sm text-gray-500 mb-6">
             Your subscription was declined!
@@ -322,9 +315,9 @@ function SuccessContent() {
           <Link
             href="/pricing"
             className="w-28 md:w-32 py-2 rounded-lg font-medium text-white transition-colors text-center"
-            style={{ backgroundColor: '#d9534f' }}
-            onMouseOver={(e) => handleMouseOver(e, '#b52d2a')}
-            onMouseOut={(e) => handleMouseOut(e, '#d9534f')}
+            style={{ backgroundColor: "#d9534f" }}
+            onMouseOver={(e) => handleMouseOver(e, "#b52d2a")}
+            onMouseOut={(e) => handleMouseOut(e, "#d9534f")}
           >
             Try Again
           </Link>
@@ -337,11 +330,13 @@ function SuccessContent() {
 export default function SuccessPage() {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
-      <Suspense fallback={
-        <div className="flex-1 ml-0 md:ml-64 p-6 md:p-10 overflow-auto flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
-        </div>
-      }>
+      <Suspense
+        fallback={
+          <div className="flex-1 ml-0 md:ml-64 p-6 md:p-10 overflow-auto flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+          </div>
+        }
+      >
         <SuccessContent />
       </Suspense>
     </div>

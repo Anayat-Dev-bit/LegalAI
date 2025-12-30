@@ -1,737 +1,16 @@
-// "use client";
-
-// import { useState, useEffect, useRef } from 'react';
-// import Link from "next/link";
-// import Image from "next/image";
-// import imageUrl from "../../public/images/legal-icon .png";
-// import { toast } from "sonner";
-// import { useTheme } from 'next-themes';
-// import {
-//   X,
-//   Home,
-//   DollarSign,
-//   LogOut,
-//   Clock,
-//   Menu,
-//   Sparkles,
-//   Trash2,
-//   Settings,
-//   ClipboardList,
-//   CreditCard,
-//   User,
-//   Sun,
-//   Moon,
-//   Edit,
-//   Save,
-//   X as CloseIcon,
-//   Search,FileText
-// } from "lucide-react";
-// import { useRouter, usePathname } from 'next/navigation';
-
-// import axios from "axios";
-// import Cookies from "js-cookie";
-
-// interface UserCredits {
-//   credits_given: number;
-//   credits_used: number;
-//   credits_remaining: number;
-//   expiry_date: string;
-//   subscription_plan: string;
-//   credits_consumed: boolean;
-//   credits_expired: boolean;
-//   search_credits_given: number;
-//   search_credits_used: number;
-//   search_credits_remaining: number;
-// }
-
-// export function Sidebar({
-//   isSidebarOpen,
-// }: {
-//   isSidebarOpen: (open: boolean) => void;
-// }) {
-//   const [isOpen, setIsOpen] = useState(true);
-//   const [chats, setChats] = useState<any[]>([]);
-//   const [filteredChats, setFilteredChats] = useState<any[]>([]);
-//   const [loading, setLoading] = useState(false);
-//   const [editingChatId, setEditingChatId] = useState<string | null>(null);
-//   const [newChatTitle, setNewChatTitle] = useState("");
-//   const [searchQuery, setSearchQuery] = useState("");
-//   const router = useRouter();
-//   const pathname = usePathname();
-//   const { theme, setTheme } = useTheme();
-//   const [menuOpen, setMenuOpen] = useState(false);
-//   const menuRef = useRef<HTMLDivElement>(null);
-//   const [username, setUsername] = useState<string | null>(null);
-//   const [email, setEmail] = useState<string | null>(null);
-//   const [credits, setCredits] = useState<UserCredits | null>(null);
-
-//   // Filter chats based on search query
-//   useEffect(() => {
-//     if (!searchQuery.trim()) {
-//       setFilteredChats(chats);
-//     } else {
-//       const query = searchQuery.toLowerCase();
-//      const filtered = chats.filter(chat => {
-//   // Convert all values to string for safe searching
-//   const title = String(chat.title || '').toLowerCase();
-//   const id = String(chat.id || '').toLowerCase();
-//   const createdAt = String(chat.created_at || '').toLowerCase();
-
-//   return (
-//     title.includes(query) ||
-//     id.includes(query) ||
-//     createdAt.includes(query)
-//   );
-// });
-//       setFilteredChats(filtered);
-//     }
-//   }, [chats, searchQuery]);
-
-//   useEffect(() => {
-//     const fetchCredits = async () => {
-//       const token = localStorage.getItem("token");
-
-//       if (!token) {
-//         setLoading(false);
-//         return;
-//       }
-
-//       try {
-//         const res = await axios.get(
-//           `${process.env.NEXT_PUBLIC_API_URL}/client_handler/get_user_credits`,
-//           {
-//             headers: { Authorization: `Bearer ${token}` },
-//           }
-//         );
-//         console.log(res,"fetch credits")
-//         if (res.data.status === 200) {
-//           setCredits(res.data.result);
-//         } else {
-//           toast.error("Failed to load plan details");
-//         }
-//       } catch (error) {
-//         toast.error("Error fetching plan details");
-//         console.error("Fetch credits error:", error);
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-
-//     fetchCredits();
-//   }, []);
-
-//   const getSubscriptionPlanName = () => {
-//     if (!credits?.subscription_plan) return "Free Plan";
-//     return credits.subscription_plan;
-//   };
-
-//   useEffect(() => {
-//     setUsername(Cookies.get("username") || "User Name");
-//     setEmail(Cookies.get("email") || "user@example.com");
-//   }, []);
-
-//   useEffect(() => {
-//     function handleClickOutside(event: MouseEvent) {
-//       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-//         setMenuOpen(false);
-//       }
-//     }
-//     if (menuOpen) {
-//       document.addEventListener('mousedown', handleClickOutside);
-//     }
-//     return () => {
-//       document.removeEventListener('mousedown', handleClickOutside);
-//     };
-//   }, [menuOpen]);
-
-//   useEffect(() => {
-//     const checkScreenSize = () => {
-//       if (window.innerWidth <= 768) {
-//         setIsOpen(false);
-//       } else {
-//         setIsOpen(true);
-//       }
-//     };
-
-//     checkScreenSize();
-//     window.addEventListener("resize", checkScreenSize);
-
-//     return () => {
-//       window.removeEventListener("resize", checkScreenSize);
-//     };
-//   }, []);
-
-//   useEffect(() => {
-//     const handleClickOutside = (event: MouseEvent) => {
-//       if (window.innerWidth <= 768 && isOpen) {
-//         setIsOpen(false);
-//       }
-//     };
-
-//     document.addEventListener("mousedown", handleClickOutside);
-//     return () => {
-//       document.removeEventListener("mousedown", handleClickOutside);
-//     };
-//   }, [isOpen]);
-
-//   const getUserInitials = () => {
-//     if (!username) return "U";
-//     return username
-//       .split(" ")
-//       .map((n) => n[0])
-//       .join("")
-//       .toUpperCase()
-//       .slice(0, 2);
-//   };
-
-//   const formatTimeAgo = (dateString: string) => {
-//     const date = new Date(dateString);
-//     const now = new Date();
-//     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-//     if (diffInSeconds < 60) return "Just now";
-//     if (diffInSeconds < 3600)
-//       return `${Math.floor(diffInSeconds / 60)} min ago`;
-//     if (diffInSeconds < 86400)
-//       return `${Math.floor(diffInSeconds / 3600)} hours ago`;
-//     if (diffInSeconds < 604800)
-//       return `${Math.floor(diffInSeconds / 86400)} days ago`;
-
-//     return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-//   };
-
-//   const fetchChats = async () => {
-//     try {
-//       setLoading(true);
-//       const token = localStorage.getItem("token");
-//       console.log(token, "history");
-
-//       const res = await axios.get(
-//         `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`,
-//         {
-//           headers: {
-//             "Content-Type": "application/json",
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       console.log(res, "history");
-//       const data = res.data;
-//       if (res.status === 200 && data.result) {
-//         setChats(data.result);
-//       } else {
-//         // toast.error(data.message || "Failed to load chat history.");
-//       }
-//     } catch (error: any) {
-//       if (error.response && error.response.status === 401) {
-//         localStorage.removeItem("token");
-//         Cookies.remove("token", { path: "/" });
-
-//         router.push("/login");
-//       } else {
-//         console.error("An error occurred while fetching chats:", error);
-//         // Optionally show a toast or log error
-//       }
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const deleteChat = async (chatId: string) => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       // if (!token) {
-//       //   toast.error("Authentication token not found. Please log in.");
-//       //   return;
-//       // }
-
-//       const res = await axios.delete(
-//         `${process.env.NEXT_PUBLIC_API_URL}/legal/delete_chat/${chatId}`,
-//         {
-//           headers: {
-//             "Content-Type": "application/json",
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-
-//       if (res.status === 200) {
-//         toast.success("Chat deleted successfully");
-//         setChats(chats.filter((chat) => chat.id !== chatId));
-//       } else {
-//         toast.error(res.data.message || "Failed to delete chat.");
-//       }
-//     } catch (error) {
-//       toast.error("Failed to delete chat. Check your connection.");
-//     }
-//   };
-
-//   const startEditing = (chatId: string, currentTitle: string) => {
-//     setEditingChatId(chatId);
-//     setNewChatTitle(currentTitle || "New Chat");
-//   };
-
-//   const cancelEditing = () => {
-//     setEditingChatId(null);
-//     setNewChatTitle("");
-//   };
-
-//   const saveChatTitle = async (chatId: string) => {
-//     if (!newChatTitle.trim()) {
-//       toast.error("Chat title cannot be empty");
-//       return;
-//     }
-
-//     try {
-//       const token = localStorage.getItem("token");
-
-//       const res = await axios.put(
-//         `${process.env.NEXT_PUBLIC_API_URL}/legal/edit_agent_chat/${chatId}`,
-//         {
-//           title: newChatTitle.trim()
-//         },
-//         {
-//           headers: {
-//             "Content-Type": "application/json",
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-
-//       if (res.status === 200) {
-//         toast.success("Chat title updated successfully");
-//         setChats(chats.map(chat =>
-//           chat.id === chatId ? { ...chat, title: newChatTitle.trim() } : chat
-//         ));
-//         setEditingChatId(null);
-//         setNewChatTitle("");
-//       } else {
-//         toast.error(res.data.message || "Failed to update chat title.");
-//       }
-//     } catch (error: any) {
-//       console.error("Edit chat error:", error);
-//       if (error.response && error.response.status === 401) {
-//         localStorage.removeItem("token");
-//         Cookies.remove("token", { path: "/" });
-//         router.push("/login");
-//       } else {
-//         toast.error("Failed to update chat title. Check your connection.");
-//       }
-//     }
-//   };
-
-//   const handleSignOut = async () => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       Cookies.remove("token", { path: "/" });
-
-//       console.log(token);
-//       if (!token) {
-//         toast.error("No active session found");
-//         return;
-//       }
-
-//       const res = await axios.post(
-//         `${process.env.NEXT_PUBLIC_API_URL}/auth/api/sign_out`,
-//         {},
-//         {
-//           headers: {
-//             "Content-Type": "application/json",
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );console.log(res)
-
-//       if (res.status === 200) {
-//         localStorage.removeItem("token");
-//         window.location.href = "/login";
-//       } else {
-//         toast.error("Failed to sign out. Please try again.");
-//       }
-//     } catch (error) {
-//       toast.error("An error occurred during sign out");
-//       console.error("Sign out error:", error);
-//     }
-//   };
-
-//   const handleSidebarUpdate = () => {
-//     fetchChats();
-//   };
-
-//   useEffect(() => {
-//     const handleChatUpdated = () => {
-//       fetchChats();
-//     };
-
-//     window.addEventListener("chatUpdated", handleChatUpdated);
-
-//     return () => {
-//       window.removeEventListener("chatUpdated", handleChatUpdated);
-//     };
-//   }, []);
-
-//   useEffect(() => {
-//     fetchChats();
-//   }, []);
-
-//   const clearSearch = () => {
-//     setSearchQuery("");
-//   };
-
-//   return (
-//     <>
-//       {!isOpen && (
-//         <button
-//           onClick={() => setIsOpen(true)}
-//           className="fixed top-4 left-4 z-50 bg-[#6f00ff] text-white p-2 rounded-full shadow-lg hover:bg-[#5a00cc] transition-all"
-//         >
-//           <Menu className="w-5 h-5" />
-//         </button>
-//       )}
-
-//       <div
-//         className={`fixed inset-y-0 left-0 bg-gray-900 text-white w-72 transform ${
-//           isOpen ? "translate-x-0" : "-translate-x-full"
-//         } transition-transform duration-300 ease-in-out z-50 border-r border-gray-800 flex flex-col`}
-//       >
-//         {/* Header */}
-//         <div className="flex justify-between items-center p-4 border-b border-gray-800 bg-gray-900">
-//           <div className="flex items-center">
-//             <div className="bg-[#D3D3D3] p-2 rounded-lg">
-//               <Image src={imageUrl} height={30} width={30} alt="legal logo" />
-//             </div>
-//             <div className="text-xl font-bold ml-3 bg-gradient-to-r from-[#6f00ff] to-purple-300 bg-clip-text text-transparent">
-//               LegalAI
-//             </div>
-//           </div>
-//           <button
-//             onClick={() => setIsOpen(false)}
-//             className="text-gray-400 hover:text-white transition-colors p-1 rounded-full hover:bg-gray-800"
-//           >
-//             <X size={20} />
-//           </button>
-//         </div>
-
-//         {/* Navigation */}
-//         <nav className="mt-4 px-2 space-y-1">
-//           <Link
-//             href="/dashboard"
-//             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
-//           >
-//             <Home className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
-//             <span>Dashboard</span>
-//           </Link>
-//            <Link
-//             href="/dashboard/contracts"
-//             className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
-//           >
-//             <FileText className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
-//             <span>My Contracts</span>
-//           </Link>
-
-//         </nav>
-
-//         {/* Search Bar */}
-//         <div className="mt-6 px-4">
-//           <div className="relative">
-//             <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-//             <input
-//               type="text"
-//               placeholder="Search chats..."
-//               value={searchQuery}
-//               onChange={(e) => setSearchQuery(e.target.value)}
-//               className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-10 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#6f00ff] focus:ring-1 focus:ring-[#6f00ff] transition-colors"
-//             />
-//             {searchQuery && (
-//               <button
-//                 onClick={clearSearch}
-//                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
-//               >
-//                 <X className="w-4 h-4" />
-//               </button>
-//             )}
-//           </div>
-//         </div>
-
-//         {/* Recent Chats Section */}
-//         <div className="mt-4 px-4 flex-1 overflow-hidden flex flex-col">
-//           <div className="flex items-center text-gray-400 mb-3">
-//             <Clock className="w-5 h-5 mr-2" />
-//             <h3 className="font-medium text-sm tracking-wider">
-//               Chat History
-//               {searchQuery && (
-//                 <span className="text-xs text-gray-500 ml-1">
-//                   ({filteredChats.length} found)
-//                 </span>
-//               )}
-//             </h3>
-//           </div>
-
-//           {filteredChats.length > 0 ? (
-//             <div className="space-y-2 flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent hover:scrollbar-thumb-gray-500">
-//               {filteredChats
-//                 .slice()
-//                 .sort(
-//                   (a, b) =>
-//                     new Date(b.created_at).getTime() -
-//                     new Date(a.created_at).getTime()
-//                 )
-//                 .map((chat) => (
-//                   <div
-//                     key={chat.id}
-//                     className="group p-3 bg-gray-800/80 rounded-lg hover:bg-gray-700/80 transition-colors border border-gray-700 hover:border-gray-600"
-//                   >
-//                     <div className="flex items-start">
-//                       <Link
-//                         href={`/dashboard/history/${chat.id}`}
-//                         passHref
-//                         className="flex-1 min-w-0"
-//                       >
-//                         <div className="flex items-start">
-//                           <div className="bg-[#6f00ff]/20 p-1.5 rounded-lg mr-3 group-hover:bg-[#6f00ff]/30 transition-colors">
-//                             <Sparkles className="w-4 h-4 text-[#6f00ff]" />
-//                           </div>
-//                           <div className="flex-1 min-w-0">
-//                             {editingChatId === chat.id ? (
-//                               <input
-//                                 type="text"
-//                                 value={newChatTitle}
-//                                 onChange={(e) => setNewChatTitle(e.target.value)}
-//                                 className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-[#6f00ff]"
-//                                 onKeyDown={(e) => {
-//                                   if (e.key === 'Enter') {
-//                                     saveChatTitle(chat.id);
-//                                   } else if (e.key === 'Escape') {
-//                                     cancelEditing();
-//                                   }
-//                                 }}
-//                                 autoFocus
-//                               />
-//                             ) : (
-//                               <p className="text-sm font-medium text-gray-100 truncate">
-//                                 {chat.title || "New Chat"}
-//                               </p>
-//                             )}
-//                             <div className="flex justify-between items-center mt-1">
-//                               <span className="text-xs text-gray-400">
-//                                 {formatTimeAgo(chat.created_at)}
-//                               </span>
-//                             </div>
-//                           </div>
-//                         </div>
-//                       </Link>
-//                       <div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-//                         {editingChatId === chat.id ? (
-//                           <>
-//                             <button
-//                               onClick={() => saveChatTitle(chat.id)}
-//                               className="text-gray-400 hover:text-green-500 p-1"
-//                               title="Save"
-//                             >
-//                               <Save className="w-4 h-4" />
-//                             </button>
-//                             <button
-//                               onClick={cancelEditing}
-//                               className="text-gray-400 hover:text-red-500 p-1"
-//                               title="Cancel"
-//                             >
-//                               <CloseIcon className="w-4 h-4" />
-//                             </button>
-//                           </>
-//                         ) : (
-//                           <>
-//                             <button
-//                               onClick={() => startEditing(chat.id, chat.title)}
-//                               className="text-gray-400 hover:text-blue-500 p-1"
-//                               title="Edit"
-//                             >
-//                               <Edit className="w-4 h-4" />
-//                             </button>
-//                             <button
-//                               onClick={() => deleteChat(chat.id)}
-//                               className="text-gray-400 hover:text-red-500 p-1"
-//                               title="Delete"
-//                             >
-//                               <Trash2 className="w-4 h-4" />
-//                             </button>
-//                           </>
-//                         )}
-//                       </div>
-//                     </div>
-//                   </div>
-//                 ))}
-//             </div>
-//           ) : (
-//             <div className="flex flex-col items-center justify-center flex-1 text-center">
-//               <div className="bg-gray-800/50 p-4 rounded-full mb-3">
-//                 {searchQuery ? (
-//                   <Search className="w-6 h-6 text-gray-500" />
-//                 ) : (
-//                   <Clock className="w-6 h-6 text-gray-500" />
-//                 )}
-//               </div>
-//               <p className="text-sm text-gray-300">
-//                 {searchQuery ? "No matching chats found" : "No chat history yet"}
-//               </p>
-//               <p className="text-xs text-gray-500 mt-1">
-//                 {searchQuery ? "Try a different search term" : "Your conversations will appear here"}
-//               </p>
-//               {searchQuery && (
-//                 <button
-//                   onClick={clearSearch}
-//                   className="mt-2 text-xs text-[#6f00ff] hover:text-[#5a00cc] transition-colors"
-//                 >
-//                   Clear search
-//                 </button>
-//               )}
-//             </div>
-//           )}
-//         </div>
-
-//         {/* User Profile Section */}
-//         {true && (
-//           <div
-//             ref={menuRef}
-//             className={`${
-//               !isOpen ? 'absolute bottom-0 left-0 right-0' : 'relative'
-//             } p-3 border-t border-gray-300 dark:border-gray-700`}
-//           >
-//             {/* Trigger Row */}
-//             <div
-//               onClick={() => setMenuOpen((prev) => !prev)}
-//               className={`flex items-center rounded-lg dark:hover:bg-gray-800 transition-colors group cursor-pointer ${
-//                 isOpen ? 'px-3 py-2' : 'justify-center py-2'
-//               }`}
-//               title={!isOpen ? email || '' : ''}
-//             >
-//               {/* User Icon */}
-//               <div
-//                 className={`flex items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-medium ${
-//                   isOpen ? 'w-8 h-8 mr-3 text-sm' : 'w-8 h-8 text-sm'
-//                 }`}
-//               >
-//                 {getUserInitials()}
-//               </div>
-
-//               {/* Username & Email */}
-//               {isOpen && (
-//                 <div className="flex flex-col flex-1">
-//                   <span className="text-sm font-medium text-white dark:text-gray-300">
-//                     {username}
-//                   </span>
-//                   <span className="text-xs text-white dark:text-gray-400">
-//                     {getSubscriptionPlanName()}
-//                   </span>
-//                 </div>
-//               )}
-//             </div>
-
-//             {/* Popup Menu */}
-//             {menuOpen && (
-//               <div
-//                 className={`fixed z-50 bottom-16 left-4 w-56 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-2 animate-in fade-in slide-in-from-bottom-2`}
-//               >
-//                 {/* User Info Section */}
-//                 <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-//                   <User className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-//                   <span className="text-xs mt-1 text-gray-700 dark:text-gray-300 truncate">
-//                     {email}
-//                   </span>
-//                 </div>
-//                 {/* Theme Toggle */}
-//                 <button
-//                   onClick={() => {
-//                     setTheme(theme === 'dark' ? 'light' : 'dark');
-//                   }}
-//                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-//                 >
-//                   {theme === 'dark' ? (
-//                     <Sun className="w-4 h-4 text-yellow-400" />
-//                   ) : (
-//                     <Moon className="w-4 h-4 text-blue-500" />
-//                   )}
-//                   {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-//                 </button>
-
-//                 {/* Settings Link */}
-//                 <Link
-//                   href="/dashboard/setting"
-//                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-//                   onClick={() => setMenuOpen(false)}
-//                 >
-//                   <Settings className="w-4 h-4" />
-//                   Settings
-//                 </Link>
-//  <Link
-//             href="/dashboard/plandetail"
-//                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-//                        onClick={() => setMenuOpen(false)}
-//      >
-//             <ClipboardList className="w-4 h-4"/>
-//             <span>Plan Detail</span>
-//           </Link>
-//                 {/* Pricing Link */}
-//                 <Link
-//                   href="/dashboard/pricing"
-//                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-//                   onClick={() => setMenuOpen(false)}
-//                 >
-//                   <CreditCard className="w-4 h-4" />
-//                   Pricing
-//                 </Link>
-
-//                 {/* Logout */}
-//                 <button
-//                   onClick={handleSignOut}
-//                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-gray-800"
-//                 >
-//                   <LogOut className="w-4 h-4" />
-//                   Logout
-//                 </button>
-//               </div>
-//             )}
-//           </div>
-//         )}
-//         <style jsx global>{`
-//           /* For Webkit browsers (Chrome, Safari) */
-//           ::-webkit-scrollbar {
-//             width: 6px;
-//             background-color: transparent;
-//           }
-//           ::-webkit-scrollbar-thumb {
-//             background-color: #4b5563; /* gray-600 */
-//             border-radius: 3px;
-//           }
-//           ::-webkit-scrollbar-thumb:hover {
-//             background-color: #6b7280; /* gray-500 */
-//           }
-//           /* For Firefox */
-//           * {
-//             scrollbar-width: thin;
-//             scrollbar-color: #4b5563 transparent; /* thumb and track */
-//           }
-//         `}</style>
-//       </div>
-//     </>
-//   );
-// }
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import imageUrl from "../../public/images/legal-icon .png";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
+
 import {
   X,
   Home,
-  DollarSign,
   LogOut,
   Clock,
-  Menu,
-  Sparkles,
   Trash2,
   Settings,
   ClipboardList,
@@ -743,12 +22,17 @@ import {
   Save,
   X as CloseIcon,
   Search,
+  History,
   FileText,
+  PanelLeftClose,
+  ChevronUp,
+  ChevronRight,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
-
 import axios from "axios";
 import Cookies from "js-cookie";
+import { isActive } from "@/lib/utils";
+import { useSidebar } from "@/app/(auth)/dashboard/context/SidebarContext";
 
 interface UserCredits {
   credits_given: number;
@@ -763,16 +47,18 @@ interface UserCredits {
   search_credits_remaining: number;
 }
 
-export function Sidebar({
-  isSidebarOpen,
-}: {
-  isSidebarOpen: (open: boolean) => void;
-}) {
-  const [isOpen, setIsOpen] = useState(true);
-  const [chats, setChats] = useState<any[]>([]);
+interface Chat {
+  id: number;
+  title: string;
+  created_at: string;
+  messages: any[];
+}
+
+export function Sidebar() {
+  const { isOpen, setIsOpen, chats, setChats, updateChatTitle } = useSidebar();
   const [filteredChats, setFilteredChats] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [editingChatId, setEditingChatId] = useState<string | null>(null);
+  const [editingChatId, setEditingChatId] = useState<number | null>(null);
   const [newChatTitle, setNewChatTitle] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
@@ -785,6 +71,68 @@ export function Sidebar({
   const [username, setUsername] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [credits, setCredits] = useState<UserCredits | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
+
+  // New: refs per chat item so we can detect clicks outside the currently editing item
+  const chatItemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [openMenuChatId, setOpenMenuChatId] = useState<string | null>(null);
+  const menuDropdownRef = useRef<HTMLDivElement>(null);
+
+  const [showSearchModal, setShowSearchModal] = useState(false);
+  const [modalSearchQuery, setModalSearchQuery] = useState("");
+  const [showLogoutPopup, setShowLogoutPopup] = useState(false);
+  const [chatsExpanded, setChatsExpanded] = useState(true);
+
+  // // ----------------------------------
+  // // 🔥 CHAT UPDATED (DEDUPLICATION FIX)
+  // // ----------------------------------
+  useEffect(() => {
+    const handleChatUpdated = (e: any) => {
+      const { id, title } = e.detail;
+
+      setChats((prev) => {
+        const exists = prev.find((chat) => chat.id === id);
+
+        // ✅ If chat already exists → just update title
+        if (exists) {
+          return prev.map((chat) =>
+            chat.id === id ? { ...chat, title: title || chat.title } : chat
+          );
+        }
+
+        // ✅ If chat does NOT exist → add once
+        return [
+          {
+            id,
+            title: title || "New Chat",
+            created_at: new Date().toISOString(),
+            messages: [],
+          },
+          ...prev,
+        ];
+      });
+    };
+
+    window.addEventListener("chatUpdated", handleChatUpdated);
+
+    return () => {
+      window.removeEventListener("chatUpdated", handleChatUpdated);
+    };
+  }, [setChats]);
+
+  useEffect(() => {
+    if (!modalSearchQuery.trim()) {
+      setFilteredChats(chats);
+    } else {
+      const query = modalSearchQuery.toLowerCase();
+      const filtered = chats.filter((chat) => {
+        const title = String(chat.title || "").toLowerCase();
+        return title.includes(query);
+      });
+      setFilteredChats(filtered);
+    }
+  }, [modalSearchQuery, chats]);
 
   // Filter chats based on search query
   useEffect(() => {
@@ -828,10 +176,10 @@ export function Sidebar({
         if (res.data.status === 200) {
           setCredits(res.data.result);
         } else {
-          toast.error("Failed to load plan details");
+          toast.error("Failed to load plan details", { position: "top-right" });
         }
       } catch (error) {
-        toast.error("Error fetching plan details");
+        toast.error("Error fetching plan details", { position: "top-right" });
         console.error("Fetch credits error:", error);
       } finally {
         setLoading(false);
@@ -851,7 +199,7 @@ export function Sidebar({
     setEmail(Cookies.get("email") || "user@example.com");
   }, []);
 
-  // Close menu when clicking outside
+  // Close menu when clicking outside (profile menu)
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -873,6 +221,7 @@ export function Sidebar({
     };
   }, [menuOpen]);
 
+  // MOBILE RESPONSIVENESS
   useEffect(() => {
     const checkScreenSize = () => {
       if (window.innerWidth <= 768) {
@@ -885,27 +234,20 @@ export function Sidebar({
     checkScreenSize();
     window.addEventListener("resize", checkScreenSize);
 
-    return () => {
-      window.removeEventListener("resize", checkScreenSize);
-    };
+    return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
-  // Fix: Only close sidebar when clicking outside, but not when clicking on interactive elements
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
 
-      // Don't close sidebar if clicking on:
-      // - Profile section or menu
-      // - Chat history items or their interactive elements (edit/delete buttons)
-      // - Search bar
       if (
         profileSectionRef.current?.contains(target) ||
         menuRef.current?.contains(target) ||
         chatsSectionRef.current?.contains(target) ||
-        target.closest("input") || // Search input
-        target.closest("button") || // Any buttons in sidebar
-        target.closest("a") // Any links in sidebar
+        target.closest("input") ||
+        target.closest("button") ||
+        target.closest("a")
       ) {
         return;
       }
@@ -916,9 +258,7 @@ export function Sidebar({
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
   const getUserInitials = () => {
@@ -947,11 +287,140 @@ export function Sidebar({
     return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   };
 
+  // ------------------------------
+  // Chat Fetch & Event Handlers
+  // ------------------------------
+
+  // const fetchChats = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const token = localStorage.getItem("token");
+  //     console.log(token, "history");
+
+  //     const res = await axios.get(
+  //       `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`,
+  //       {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       }
+  //     );
+  //     console.log(res, "history");
+  //     const data = res.data;
+
+  //     if (res.status === 200 && data.result) {
+  //       // setChats(data.result);
+  //       console.log(
+  //         "Chats from API:",
+  //         data.result.map((c: any) => c.id)
+  //       );
+
+  //       const uniqueChatsMap = new Map<number, Chat>();
+
+  //       data.result.forEach((row: any) => {
+  //         const chatId = row.chat_id ?? row.id; // fallback safety
+
+  //         if (!chatId) return;
+
+  //         if (!uniqueChatsMap.has(chatId)) {
+  //           uniqueChatsMap.set(chatId, {
+  //             id: chatId, // ✅ REAL CHAT ID
+  //             title: row.title ?? "New Chat",
+  //             created_at: row.created_at,
+  //             messages: [], // sidebar doesn't need messages
+  //           });
+  //         }
+  //       });
+
+  //       setChats(Array.from(uniqueChatsMap.values()));
+
+  //       const uniqueChats = Array.from(uniqueChatsMap.values());
+
+  //       setChats(uniqueChats);
+  //       console.log(
+  //         "API chats ids:",
+  //         data.result.map((c: any) => c.id)
+  //       );
+
+  //       console.table(
+  //         data.result.map((r: any) => ({
+  //           chat_id: r.chat_id,
+  //           message_id: r.message_id,
+  //           id: r.id,
+  //         }))
+  //       );
+  //     } else {
+  //       // toast.error(data.message || "Failed to load chat history.");
+  //     }
+  //   } catch (error: any) {
+  //     if (error.response && error.response.status === 401) {
+  //       localStorage.removeItem("token");
+  //       Cookies.remove("token", { path: "/" });
+
+  //       router.push("/login");
+  //     } else {
+  //       console.error("An error occurred while fetching chats:", error);
+  //       // Optionally show a toast or log error
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+  // const fetchChats = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const token = localStorage.getItem("token");
+
+  //     const res = await axios.get(
+  //       `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`,
+  //       {
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       }
+  //     );
+
+  //     const data = res.data;
+
+  //     if (res.status === 200 && data.result) {
+  //       const uniqueChatsMap = new Map<number, Chat>();
+
+  //       data.result.forEach((row: any) => {
+  //         const chatId = row.chat_id ?? row.id; // fallback safety
+
+  //         if (!chatId) return;
+
+  //         if (!uniqueChatsMap.has(chatId)) {
+  //           uniqueChatsMap.set(chatId, {
+  //             id: chatId,
+  //             title: row.title ?? "New Chat",
+  //             created_at: row.created_at,
+  //             messages: [], // sidebar doesn't need messages
+  //           });
+  //         }
+  //       });
+
+  //       const uniqueChats = Array.from(uniqueChatsMap.values());
+  //       setChats(uniqueChats);
+
+  //       // ✅ Log chat id & title for debugging
+  //       console.log("Fetched Chats:");
+  //       uniqueChats.forEach((chat) => {
+  //         console.log(`Chat ID: ${chat.id}, Title: ${chat.title}`);
+  //       });
+  //     }
+  //   } catch (error: any) {
+  //     console.error("Error fetching chats:", error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const fetchChats = async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-      console.log(token, "history");
 
       const res = await axios.get(
         `${process.env.NEXT_PUBLIC_API_URL}/legal/get_chats_history`,
@@ -962,60 +431,90 @@ export function Sidebar({
           },
         }
       );
-      console.log(res, "history");
+
       const data = res.data;
+
       if (res.status === 200 && data.result) {
-        setChats(data.result);
-      } else {
-        // toast.error(data.message || "Failed to load chat history.");
+        // 🔹 Group messages by chat_id
+        const chatMap = new Map<number, Chat>();
+
+        data.result.forEach((row: any) => {
+          const chatId = row.chat_id ?? row.id;
+          if (!chatId) return;
+
+          if (!chatMap.has(chatId)) {
+            chatMap.set(chatId, {
+              id: chatId,
+              title: row.title ?? "New Chat",
+              created_at: row.created_at,
+              messages: [],
+            });
+          }
+
+          // Add message to the chat
+          chatMap.get(chatId)?.messages.push({
+            id: row.id,
+            text: row.title ?? row.text ?? "New Message",
+            created_at: row.created_at,
+          });
+        });
+
+        const groupedChats = Array.from(chatMap.values());
+
+        setChats(groupedChats);
+
+        console.log("Grouped Chats:");
+        groupedChats.forEach((chat) => {
+          console.log(
+            `Chat ID: ${chat.id}, Title: ${chat.title}, Messages: ${chat.messages.length}`
+          );
+        });
       }
     } catch (error: any) {
-      if (error.response && error.response.status === 401) {
-        localStorage.removeItem("token");
-        Cookies.remove("token", { path: "/" });
-
-        router.push("/login");
-      } else {
-        console.error("An error occurred while fetching chats:", error);
-        // Optionally show a toast or log error
-      }
+      console.error("Error fetching chats:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const deleteChat = async (chatId: string, e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation(); // Prevent event from bubbling
-      e.preventDefault(); // Prevent any default behavior
-    }
+  const deleteChat = async (chatId: number) => {
+    const token = localStorage.getItem("token");
+
+    // 🔹 1. Backup chat
+    const deletedChat = chats.find((chat) => chat.id === chatId);
+
+    // 🔹 2. UI se turant remove
+    setChats((prev) => prev.filter((chat) => chat.id !== chatId));
+    window.dispatchEvent(
+      new CustomEvent("chatDeleted", { detail: { id: chatId } })
+    );
+
+    // 🔹 3. Instant feedback
+    toast.success("Chat deleted", { position: "top-right" });
 
     try {
-      const token = localStorage.getItem("token");
-
-      const res = await axios.delete(
+      await axios.delete(
         `${process.env.NEXT_PUBLIC_API_URL}/legal/delete_chat/${chatId}`,
         {
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
         }
       );
-
-      if (res.status === 200) {
-        toast.success("Chat deleted successfully");
-        setChats(chats.filter((chat) => chat.id !== chatId));
-      } else {
-        toast.error(res.data.message || "Failed to delete chat.");
-      }
     } catch (error) {
-      toast.error("Failed to delete chat. Check your connection.");
+      //  4. Rollback on failure
+      if (deletedChat) {
+        setChats((prev) => [deletedChat, ...prev]);
+      }
+
+      toast.error("Delete failed. Restored chat.", {
+        position: "top-right",
+      });
     }
   };
 
   const startEditing = (
-    chatId: string,
+    chatId: number,
     currentTitle: string,
     e?: React.MouseEvent
   ) => {
@@ -1027,63 +526,65 @@ export function Sidebar({
     setNewChatTitle(currentTitle || "New Chat");
   };
 
-  const cancelEditing = (e?: React.MouseEvent) => {
+  const cancelEditing = (e?: React.MouseEvent, closeMenu = true) => {
     if (e) {
       e.stopPropagation();
       e.preventDefault();
     }
     setEditingChatId(null);
     setNewChatTitle("");
+    if (closeMenu) setOpenMenuChatId(null);
   };
 
-  const saveChatTitle = async (chatId: string, e?: React.MouseEvent) => {
+  const saveChatTitle = async (chatId: number, e?: React.MouseEvent) => {
     if (e) {
       e.stopPropagation();
       e.preventDefault();
     }
 
-    if (!newChatTitle.trim()) {
-      toast.error("Chat title cannot be empty");
+    const trimmedTitle = newChatTitle.trim();
+
+    if (!trimmedTitle) {
+      toast.error("Chat title cannot be empty", { position: "top-right" });
       return;
     }
 
-    try {
-      const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-      const res = await axios.put(
+    // 🔹 1. Backup old title
+    const previousChat = chats.find((chat) => chat.id === chatId);
+    const previousTitle = previousChat?.title;
+
+    // 🔹 2. UI FIRST: update instantly
+    updateChatTitle(chatId, trimmedTitle);
+
+    // 🔹 3. Close edit mode immediately
+    setEditingChatId(null);
+    setNewChatTitle("");
+    setOpenMenuChatId(null);
+
+    toast.success("Chat title updated", { position: "top-right" });
+
+    try {
+      // 🔹 4. Backend call in background
+      await axios.put(
         `${process.env.NEXT_PUBLIC_API_URL}/legal/edit_agent_chat/${chatId}`,
-        {
-          title: newChatTitle.trim(),
-        },
+        { title: trimmedTitle },
         {
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
         }
       );
+    } catch (error) {
+      // 5. Rollback on failure
+      if (previousTitle) {
+        updateChatTitle(chatId, previousTitle);
+      }
 
-      if (res.status === 200) {
-        toast.success("Chat title updated successfully");
-        setChats(
-          chats.map((chat) =>
-            chat.id === chatId ? { ...chat, title: newChatTitle.trim() } : chat
-          )
-        );
-        setEditingChatId(null);
-        setNewChatTitle("");
-      } else {
-        toast.error(res.data.message || "Failed to update chat title.");
-      }
-    } catch (error: any) {
-      console.error("Edit chat error:", error);
-      if (error.response && error.response.status === 401) {
-        localStorage.removeItem("token");
-        Cookies.remove("token", { path: "/" });
-        router.push("/login");
-      } else {
-        toast.error("Failed to update chat title. Check your connection.");
-      }
+      toast.error("Update failed. Title restored.", {
+        position: "top-right",
+      });
     }
   };
 
@@ -1094,7 +595,7 @@ export function Sidebar({
 
       console.log(token);
       if (!token) {
-        toast.error("No active session found");
+        toast.error("No active session found", { position: "top-right" });
         return;
       }
       const res = await axios.post(
@@ -1113,31 +614,34 @@ export function Sidebar({
         localStorage.removeItem("token");
         window.location.href = "/login";
       } else {
-        toast.error("Failed to sign out. Please try again.");
+        toast.error("Failed to sign out. Please try again.", {
+          position: "top-right",
+        });
       }
     } catch (error) {
-      toast.error("An error occurred during sign out");
+      toast.error("An error occurred during sign out", {
+        position: "top-right",
+      });
       console.error("Sign out error:", error);
     }
   };
 
-  const handleSidebarUpdate = () => {
-    fetchChats();
-  };
-
   useEffect(() => {
-    const handleChatUpdated = () => {
-      fetchChats();
+    // Fetch once on initial load
+    fetchChats();
+    const handleChatChange = () => {
+      fetchChats(); // refetch chats only on create/delete/edit
     };
 
-    window.addEventListener("chatUpdated", handleChatUpdated);
+    // window.addEventListener("chatDeleted", handleChatChange);
+    window.addEventListener("chatCreated", handleChatChange);
+    window.addEventListener("chatEdited", handleChatChange);
 
     return () => {
-      window.removeEventListener("chatUpdated", handleChatUpdated);
+      // window.removeEventListener("chatDeleted", handleChatChange);
+      window.removeEventListener("chatCreated", handleChatChange);
+      window.removeEventListener("chatEdited", handleChatChange);
     };
-  }, []);
-  useEffect(() => {
-    fetchChats();
   }, []);
 
   const clearSearch = () => {
@@ -1145,122 +649,232 @@ export function Sidebar({
   };
 
   const toggleProfileMenu = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent event from bubbling up to sidebar
+    e.stopPropagation();
     setMenuOpen(!menuOpen);
   };
 
-  // Handle chat link click - close sidebar on mobile after navigation
   const handleChatClick = (e: React.MouseEvent) => {
     if (window.innerWidth <= 768) {
-      // Small delay to allow the navigation to start before closing sidebar
       setTimeout(() => {
         setIsOpen(false);
       }, 100);
     }
   };
 
-  // Handle edit/delete button clicks - prevent sidebar close
-  const handleActionClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    // Don't close sidebar for action buttons
-  };
+  // CLOSE ACTION MENU WHEN CLICK OUTSIDE
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (editingChatId) {
+        const editingEl = chatItemRefs.current[editingChatId];
+        const clickedNode = e.target as Node;
+
+        const clickedInsideEditingItem =
+          editingEl && editingEl.contains(clickedNode);
+        const clickedInsideMenu =
+          menuDropdownRef.current &&
+          menuDropdownRef.current.contains(clickedNode);
+
+        if (!clickedInsideEditingItem && !clickedInsideMenu) {
+          cancelEditing(undefined, true);
+        }
+      }
+
+      if (
+        menuDropdownRef.current &&
+        !menuDropdownRef.current.contains(e.target as Node)
+      ) {
+        const clickedNode = e.target as Node;
+        const openMenuEl = openMenuChatId
+          ? chatItemRefs.current[openMenuChatId]
+          : null;
+        const clickedInsideOpenMenuItem =
+          openMenuEl && openMenuEl.contains(clickedNode);
+        if (!clickedInsideOpenMenuItem) {
+          setOpenMenuChatId(null);
+        }
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [editingChatId, openMenuChatId]);
+
+  useEffect(() => {
+    const ids = filteredChats.map((c) => c.id);
+    console.log("CHAT IDS:", ids);
+
+    const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+
+    console.log("DUPLICATE IDS:", duplicates);
+  }, [filteredChats]);
 
   return (
     <>
-      {/* Mobile Menu Button */}
+      {/* Collapsed Sidebar */}
       {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className="fixed top-4 left-4 z-50 bg-[#6f00ff] text-white p-2 rounded-full shadow-lg hover:bg-[#5a00cc] transition-all"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+        <div className="fixed inset-y-0 left-0 w-16 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col py-4 z-40">
+          {/* Logo */}
+          <button
+            onClick={() => setIsOpen(true)}
+            className="flex justify-center mb-7"
+          >
+            <Image
+              src="/images/legal-icon.png"
+              width={28}
+              height={28}
+              alt="logo"
+              className="opacity-90 hover:opacity-100 transition"
+            />
+          </button>
+
+          {/* Navigation Icons */}
+          <div className="flex flex-col items-center space-y-9">
+            <Link href="/dashboard" title="Dashboard">
+              <Home
+                className={`w-6 h-6 cursor-pointer ${
+                  pathname === "/dashboard"
+                    ? "text-purple-500"
+                    : "text-gray-400 hover:text-purple-500"
+                }`}
+              />
+            </Link>
+
+            <Link href="/dashboard/contracts" title="My Contracts">
+              <FileText
+                className={`w-6 h-6 cursor-pointer ${
+                  pathname === "/dashboard/contracts"
+                    ? "text-purple-500"
+                    : "text-gray-400 hover:text-purple-500"
+                }`}
+              />
+            </Link>
+
+            <button onClick={() => setIsOpen(true)} title="Your Chats">
+              <History className="w-6 h-6 text-gray-400 hover:text-purple-500" />
+            </button>
+          </div>
+
+          {/* Profile Icon */}
+          <div className="flex justify-center mt-auto mb-2">
+            <div
+              onClick={toggleProfileMenu}
+              className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white flex items-center justify-center cursor-pointer"
+            >
+              {getUserInitials()}
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Sidebar */}
       <div
-        className={`fixed inset-y-0 left-0 bg-gray-900 text-white w-72 transform ${
+        className={`fixed inset-y-0 left-0 w-72 transform ${
           isOpen ? "translate-x-0" : "-translate-x-full"
-        } transition-transform duration-300 ease-in-out z-40 border-r border-gray-800 flex flex-col`}
+        } transition-transform duration-300 ease-in-out z-40 border-r bg-white text-black dark:bg-gray-900 dark:text-white border-gray-200 dark:border-gray-800 flex flex-col`}
       >
-        {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b border-gray-800 bg-gray-900">
+        <div className="flex justify-between items-center p-4 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
           <div className="flex items-center">
-            <div className="bg-[#D3D3D3] p-2 rounded-lg">
-              <Image src={imageUrl} height={30} width={30} alt="legal logo" />
+            <div className="bg-gray-200 p-2 rounded-lg">
+              <Image
+                src="/images/legal-icon.png"
+                height={30}
+                width={30}
+                alt="legal logo"
+              />
             </div>
-            <div className="text-xl font-bold ml-3 bg-gradient-to-r from-[#6f00ff] to-purple-300 bg-clip-text text-transparent">
+            <div className="text-xl font-bold ml-3 bg-gradient-to-r from-purple-600 to-purple-300 bg-clip-text text-transparent">
               LegalAI
             </div>
           </div>
           <button
             onClick={() => setIsOpen(false)}
-            className="text-gray-400 hover:text-white transition-colors p-1 rounded-full hover:bg-gray-800"
+            className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
           >
-            <X size={20} />
+            <PanelLeftClose size={20} />
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className="mt-4 px-2 space-y-1">
           <Link
             href="/dashboard"
-            className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
+            className={`flex items-center px-3 py-2.5 rounded-lg transition-colors group
+    ${isActive("/dashboard", pathname)}
+  `}
           >
-            <Home className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
+            <Home
+              className={`w-5 h-5 mr-3 ${
+                pathname === "/dashboard"
+                  ? "text-purple-600"
+                  : "text-gray-500 dark:text-gray-400 group-hover:text-purple-600"
+              }`}
+            />
+
             <span>Dashboard</span>
           </Link>
+
           <Link
             href="/dashboard/contracts"
-            className="flex items-center px-3 py-2.5 rounded-lg hover:bg-gray-800 text-gray-300 hover:text-white transition-colors group"
+            className={`flex items-center px-3 py-2.5 rounded-lg transition-colors group
+    ${isActive("/dashboard/contracts", pathname)}
+  `}
           >
-            <FileText className="w-5 h-5 mr-3 text-gray-400 group-hover:text-[#6f00ff]" />
+            <FileText
+              className={`w-5 h-5 mr-3 ${
+                pathname === "/dashboard/contracts"
+                  ? "text-purple-600"
+                  : "text-gray-500 dark:text-gray-400 group-hover:text-purple-600"
+              }`}
+            />
+
             <span>My Contracts</span>
           </Link>
         </nav>
 
         {/* Search Bar */}
-        <div className="mt-6 px-4">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search chats..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-10 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#6f00ff] focus:ring-1 focus:ring-[#6f00ff] transition-colors"
-            />
-            {searchQuery && (
-              <button
-                onClick={clearSearch}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+
+        <div className="flex items-center justify-between text-gray-500 dark:text-gray-400 mb-3 mt-4 px-2">
+          {/* Left Section — Your Chats + Chevron */}
+          <div className="flex items-center ml-3 gap-2">
+            <History className="w-5 h-5" />
+
+            {/* Title */}
+            <h3 className="font-medium text-sm tracking-wider">Your Chats</h3>
+
+            {/* Expand/Collapse Icon */}
+            <button
+              onClick={() => setChatsExpanded(!chatsExpanded)}
+              className="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+              title={chatsExpanded ? "Collapse" : "Expand"}
+            >
+              {chatsExpanded ? (
+                <ChevronUp
+                  size={16}
+                  className="text-gray-500 dark:text-gray-300"
+                />
+              ) : (
+                <ChevronRight
+                  size={16}
+                  className="text-gray-500 dark:text-gray-300"
+                />
+              )}
+            </button>
+          </div>
+
+          {/* Right Section — Search */}
+          <div className="flex items-center mr-4">
+            <button
+              onClick={() => setShowSearchModal(true)}
+              className="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+            >
+              <Search size={18} className="text-gray-500 dark:text-gray-300" />
+            </button>
           </div>
         </div>
 
-        {/* Recent Chats Section */}
         <div
           ref={chatsSectionRef}
-          className="mt-4 px-4 flex-1 overflow-hidden flex flex-col"
+          className="mt-4 px-4 flex-1 flex flex-col min-h-0"
         >
-          <div className="flex items-center text-gray-400 mb-3">
-            <Clock className="w-5 h-5 mr-2" />
-            <h3 className="font-medium text-sm tracking-wider">
-              Chat History
-              {searchQuery && (
-                <span className="text-xs text-gray-500 ml-1">
-                  ({filteredChats.length} found)
-                </span>
-              )}
-            </h3>
-          </div>
-
-          {filteredChats.length > 0 ? (
-            <div className="space-y-2 flex-1 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent hover:scrollbar-thumb-gray-500">
+          {chatsExpanded && filteredChats.length > 0 ? (
+            <div className="chat-scroll space-y-2 flex-1 overflow-y-auto pr-1">
               {filteredChats
                 .slice()
                 .sort(
@@ -1271,9 +885,17 @@ export function Sidebar({
                 .map((chat) => (
                   <div
                     key={chat.id}
-                    className="group p-3 bg-gray-800/80 rounded-lg hover:bg-gray-700/80 transition-colors border border-gray-700 hover:border-gray-600"
+                    ref={(el) => {
+                      chatItemRefs.current[chat.id] = el;
+                    }}
+                    className={`group p-2 rounded-lg transition-colors ${
+                      pathname === `/dashboard/history/${chat.id}`
+                        ? "bg-gray-100 dark:bg-gray-700/80"
+                        : "hover:bg-gray-100 dark:hover:bg-gray-700/80"
+                    }`}
                   >
-                    <div className="flex items-start">
+                    <div className="flex items-start relative w-full">
+                      {/* CHAT LINK */}
                       <Link
                         href={`/dashboard/history/${chat.id}`}
                         passHref
@@ -1281,9 +903,6 @@ export function Sidebar({
                         onClick={handleChatClick}
                       >
                         <div className="flex items-start">
-                          <div className="bg-[#6f00ff]/20 p-1.5 rounded-lg mr-3 group-hover:bg-[#6f00ff]/30 transition-colors">
-                            <Sparkles className="w-4 h-4 text-[#6f00ff]" />
-                          </div>
                           <div className="flex-1 min-w-0">
                             {editingChatId === chat.id ? (
                               <input
@@ -1292,99 +911,119 @@ export function Sidebar({
                                 onChange={(e) =>
                                   setNewChatTitle(e.target.value)
                                 }
-                                className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-[#6f00ff]"
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter") {
-                                    saveChatTitle(chat.id);
-                                  } else if (e.key === "Escape") {
-                                    cancelEditing();
-                                  }
-                                }}
+                                className="w-full rounded px-2 py-1 text-sm text-black dark:text-white bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-500"
                                 autoFocus
                                 onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") saveChatTitle(chat.id);
+                                  if (e.key === "Escape") cancelEditing();
+                                }}
                               />
                             ) : (
-                              <p className="text-sm font-medium text-gray-100 truncate">
-                                {chat.title || "New Chat"}
+                              <p className="text-sm font-medium">
+                                {chat.title.length > 20
+                                  ? chat.title.slice(0, 20) + "..."
+                                  : chat.title}
                               </p>
                             )}
-                            <div className="flex justify-between items-center mt-1">
-                              <span className="text-xs text-gray-400">
-                                {formatTimeAgo(chat.created_at)}
-                              </span>
-                            </div>
+                            <span className="text-xs">
+                              {formatTimeAgo(chat.created_at)}
+                            </span>
                           </div>
                         </div>
                       </Link>
-                      <div
-                        className="flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={handleActionClick}
+
+                      {/* (...) BUTTON */}
+                      <button
+                        className="opacity-0 group-hover:opacity-100 ml-auto text-gray-800 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          setOpenMenuChatId(
+                            openMenuChatId === chat.id ? null : chat.id
+                          );
+                        }}
                       >
-                        {editingChatId === chat.id ? (
-                          <>
+                        ⋯
+                      </button>
+
+                      {/* DROPDOWN MENU */}
+                      {openMenuChatId === chat.id && (
+                        <div
+                          ref={menuDropdownRef}
+                          className="absolute right-0 top-9 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg w-32 py-1 z-50 animate-fadeIn"
+                        >
+                          {/* EDIT or SAVE */}
+                          {editingChatId === chat.id ? (
                             <button
                               onClick={(e) => saveChatTitle(chat.id, e)}
-                              className="text-gray-400 hover:text-green-500 p-1"
-                              title="Save"
+                              className="flex items-center gap-2 w-full px-3 py-2 text-green-600 dark:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-green-700 dark:hover:text-green-300"
                             >
-                              <Save className="w-4 h-4" />
+                              <Save className="w-4 h-4" /> Save
                             </button>
+                          ) : (
                             <button
-                              onClick={(e) => cancelEditing(e)}
-                              className="text-gray-400 hover:text-red-500 p-1"
-                              title="Cancel"
+                              onClick={(e) => {
+                                startEditing(chat.id, chat.title, e);
+                              }}
+                              className="flex items-center gap-2 w-full px-3 py-2 text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white"
                             >
-                              <CloseIcon className="w-4 h-4" />
+                              <Edit className="w-4 h-4" /> Edit
                             </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              onClick={(e) =>
-                                startEditing(chat.id, chat.title, e)
-                              }
-                              className="text-gray-400 hover:text-blue-500 p-1"
-                              title="Edit"
-                            >
-                              <Edit className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={(e) => deleteChat(chat.id, e)}
-                              className="text-gray-400 hover:text-red-500 p-1"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </>
-                        )}
-                      </div>
+                          )}
+
+                          {/* DELETE */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                              setConfirmDeleteId(chat.id);
+                              setShowDeletePopup(true);
+                            }}
+                            className="flex items-center gap-2 w-full px-3 py-2 text-red-600 dark:text-red-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-red-700 dark:hover:text-red-400"
+                          >
+                            <Trash2 className="w-4 h-4" /> Delete
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
             </div>
+          ) : !chatsExpanded ? (
+            <div className="text-center text-gray-400 dark:text-gray-500 text-xs mt-4">
+              (Chats collapsed)
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center flex-1 text-center">
-              <div className="bg-gray-800/50 p-4 rounded-full mb-3">
+              {/* Icon Wrapper */}
+              <div className="bg-gray-200 dark:bg-gray-800/50 p-4 rounded-full mb-3">
                 {searchQuery ? (
-                  <Search className="w-6 h-6 text-gray-500" />
+                  <Search className="w-6 h-6 text-gray-500 dark:text-gray-400" />
                 ) : (
-                  <Clock className="w-6 h-6 text-gray-500" />
+                  <Clock className="w-6 h-6 text-gray-500 dark:text-gray-400" />
                 )}
               </div>
-              <p className="text-sm text-gray-300">
+
+              {/* Main Text */}
+              <p className="text-sm text-gray-700 dark:text-gray-300">
                 {searchQuery
                   ? "No matching chats found"
                   : "No chat history yet"}
               </p>
-              <p className="text-xs text-gray-500 mt-1">
+
+              {/* Sub Text */}
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {searchQuery
                   ? "Try a different search term"
                   : "Your conversations will appear here"}
               </p>
+
+              {/* Clear Search */}
               {searchQuery && (
                 <button
                   onClick={clearSearch}
-                  className="mt-2 text-xs text-[#6f00ff] hover:text-[#5a00cc] transition-colors"
+                  className="mt-2 text-xs font-medium text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 transition-colors"
                 >
                   Clear search
                 </button>
@@ -1396,104 +1035,227 @@ export function Sidebar({
         {/* User Profile Section - Inside Sidebar */}
         <div
           ref={profileSectionRef}
-          className="p-3 border-t border-gray-800 relative"
+          className="p-3 border-t border-gray-300 dark:border-gray-800 relative"
         >
-          {/* Profile Trigger */}
           <div
             onClick={toggleProfileMenu}
-            className="flex items-center px-3 py-2 rounded-lg hover:bg-gray-800 transition-colors group cursor-pointer"
+            className="flex items-center px-3 py-2 rounded-lg hover:bg-[#f5f5f5] dark:hover:bg-gray-800 transition-colors group cursor-pointer bg-white dark:bg-transparent"
             title={email || ""}
           >
             <div className="flex items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white font-medium w-8 h-8 mr-3 text-sm">
               {getUserInitials()}
             </div>
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-white">{username}</span>
-              <span className="text-xs text-gray-400">
+              <span className="text-sm font-medium text-black dark:text-white">
+                {username}
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {getSubscriptionPlanName()}
               </span>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Profile Popup Menu - Rendered inside sidebar but positioned absolutely */}
-          {menuOpen && (
-            <div
-              ref={menuRef}
-              className="absolute bottom-16 left-4 right-4 w-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-2 animate-in fade-in slide-in-from-bottom-2 z-50"
-            >
-              {/* User Info Section */}
-              <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-                <User className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {username}
-                  </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {email}
-                  </span>
-                </div>
-              </div>
+      {/* User Info Section */}
+      {menuOpen && (
+        <div
+          ref={menuRef}
+          className="absolute bottom-16 left-10 w-64 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg py-2 animate-in fade-in slide-in-from-bottom-2 z-50"
+        >
+          <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+            <User className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {username}
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                {email}
+              </span>
+            </div>
+          </div>
 
-              {/* Theme Toggle */}
+          <button
+            onClick={() => {
+              setTheme(theme === "dark" ? "light" : "dark");
+              setMenuOpen(false);
+            }}
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-yellow-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-blue-500" />
+            )}
+            {theme === "dark" ? "Light Mode" : "Dark Mode"}
+          </button>
+
+          <Link
+            href="/dashboard/setting"
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            onClick={() => setMenuOpen(false)}
+          >
+            <Settings className="w-4 h-4" />
+            Settings
+          </Link>
+          <Link
+            href="/dashboard/plandetail"
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            onClick={() => setMenuOpen(false)}
+          >
+            <ClipboardList className="w-4 h-4" />
+            <span>Plan Detail</span>
+          </Link>
+
+          <Link
+            href="/dashboard/pricing"
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+            onClick={() => setMenuOpen(false)}
+          >
+            <CreditCard className="w-4 h-4" />
+            Pricing
+          </Link>
+
+          <button
+            onClick={() => {
+              setShowLogoutPopup(true); // OPEN CONFIRMATION MODAL
+              setMenuOpen(false);
+            }}
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION POPUP */}
+      {showDeletePopup && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]">
+          <div className="bg-white dark:bg-gray-800 px-6 py-5 rounded-xl shadow-xl w-80">
+            <h3 className="text-lg font-semibold text-black dark:text-white mb-2">
+              Delete Chat?
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">
+              Are you sure you want to delete this chat? This action cannot be
+              undone.
+            </p>
+
+            <div className="flex justify-end gap-3">
               <button
                 onClick={() => {
-                  setTheme(theme === "dark" ? "light" : "dark");
-                  setMenuOpen(false);
+                  setShowDeletePopup(false);
+                  setConfirmDeleteId(null);
                 }}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="px-4 py-1.5 rounded-lg bg-gray-200 dark:bg-gray-700 text-black dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600"
               >
-                {theme === "dark" ? (
-                  <Sun className="w-4 h-4 text-yellow-400" />
-                ) : (
-                  <Moon className="w-4 h-4 text-blue-500" />
-                )}
-                {theme === "dark" ? "Light Mode" : "Dark Mode"}
+                Cancel
               </button>
 
-              {/* Settings Link */}
-              <Link
-                href="/dashboard/setting"
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                onClick={() => setMenuOpen(false)}
-              >
-                <Settings className="w-4 h-4" />
-                Settings
-              </Link>
-
-              <Link
-                href="/dashboard/plandetail"
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                onClick={() => setMenuOpen(false)}
-              >
-                <ClipboardList className="w-4 h-4" />
-                <span>Plan Detail</span>
-              </Link>
-
-              {/* Pricing Link */}
-              <Link
-                href="/dashboard/pricing"
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                onClick={() => setMenuOpen(false)}
-              >
-                <CreditCard className="w-4 h-4" />
-                Pricing
-              </Link>
-
-              {/* Logout */}
               <button
                 onClick={() => {
-                  handleSignOut();
-                  setMenuOpen(false);
+                  if (confirmDeleteId) {
+                    deleteChat(confirmDeleteId);
+                  }
+                  setShowDeletePopup(false);
+                  setConfirmDeleteId(null);
                 }}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="px-4 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-500"
               >
-                <LogOut className="w-4 h-4" />
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showSearchModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-900 rounded-xl w-[30rem] p-5 shadow-xl">
+            <div className="relative mb-3">
+              <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200 text-center w-full">
+                Search Chats
+              </h2>
+              <button
+                onClick={() => {
+                  setShowSearchModal(false);
+                  setModalSearchQuery("");
+                }}
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800 dark:hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative mb-4">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search your chats..."
+                value={modalSearchQuery}
+                onChange={(e) => setModalSearchQuery(e.target.value)}
+                className="w-full bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg pl-10 py-2 text-sm text-black dark:text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+              />
+            </div>
+
+            {/* Results */}
+            <div className="search-scroll max-h-64 overflow-y-auto space-y-2 pr-1">
+              {filteredChats.length > 0 ? (
+                filteredChats.map((chat) => (
+                  <Link
+                    key={chat.id}
+                    href={`/dashboard/history/${chat.id}`}
+                    onClick={() => setShowSearchModal(false)}
+                    className="block p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700"
+                  >
+                    <div className="text-sm font-medium">{chat.title}</div>
+                    <div className="text-xs text-gray-500">
+                      {formatTimeAgo(chat.created_at)}
+                    </div>
+                  </Link>
+                ))
+              ) : (
+                <p className="text-center text-gray-500 dark:text-gray-400 text-sm">
+                  No chats found
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showLogoutPopup && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]">
+          <div className="bg-white dark:bg-gray-800 px-6 py-5 rounded-xl shadow-xl w-80">
+            <h3 className="text-lg font-semibold text-black dark:text-white mb-2">
+              Logout?
+            </h3>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">
+              Are you sure you want to logout from your account?
+            </p>
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setShowLogoutPopup(false)}
+                className="px-4 py-1.5 rounded-lg bg-gray-200 dark:bg-gray-700 text-black dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={() => {
+                  setShowLogoutPopup(false);
+                  handleSignOut(); // CALL LOGOUT FUNCTION
+                }}
+                className="px-4 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-500"
+              >
                 Logout
               </button>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       <style jsx global>{`
         /* For Webkit browsers (Chrome, Safari) */
@@ -1512,6 +1274,20 @@ export function Sidebar({
         * {
           scrollbar-width: thin;
           scrollbar-color: #4b5563 transparent; /* thumb and track */
+        }
+
+        .animate-fadeIn {
+          animation: fadeIn 0.12s ease-out;
+        }
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(-4px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
       `}</style>
     </>
